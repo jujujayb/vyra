@@ -1,0 +1,38 @@
+---
+import Still from './Still.astro';
+import { list } from '../lib/universe';
+const cast = await list('characters');
+---
+<section class="cast" id="characters" aria-labelledby="cast">
+  <h2 id="cast" class="wrap">Drawn to the light</h2>
+  <ul>
+    {cast.map(({ data: c }) => (
+      <li>
+        <Still src={c.image} focus={c.focus} sizes="(max-width: 820px) 100vw, 50vw" />
+        <div class="who"><h3>{c.title}</h3><p>{c.role}</p><p class="more">{c.summary}</p></div>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .cast { padding-top: clamp(4rem, 9vw, 8rem); }
+  h2 { margin-bottom: 2.4rem; }
+  ul { display: flex; height: min(78vh, 780px); }
+  li { position: relative; flex: 1; overflow: hidden; transition: flex 1s var(--ease); }
+  li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 45%, #070304eb); }
+  .who { position: absolute; z-index: 1; inset: auto 1.2rem 1.3rem; }
+  .more { width: min(34ch, 80vw); margin-top: .5rem; color: var(--silver); }
+  .who p:not(.more) { color: var(--steel); }
+  @media (min-width: 821px) {
+    /* One character is always open: the first, until the pointer picks another. */
+    .more { position: absolute; bottom: 0; left: 0; opacity: 0; transition: opacity .2s; }
+    .who { transition: padding .8s var(--ease); }
+    li:hover, ul:not(:hover) li:first-child { flex: 2.8; }
+    li:hover .who, ul:not(:hover) li:first-child .who { padding-bottom: 5.8rem; }
+    li:hover .more, ul:not(:hover) li:first-child .more { opacity: 1; transition: opacity .5s .35s; }
+  }
+  @media (max-width: 820px) {
+    ul { flex-direction: column; height: auto; }
+    li { flex: none; height: 74vw; max-height: 460px; }
+  }
+</style>

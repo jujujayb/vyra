@@ -1,14 +1,15 @@
 ---
-import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Loop from '../components/Loop.astro';
 import GlassMark from '../components/GlassMark.astro';
+import Countdown from '../components/Countdown.astro';
+import Cast from '../components/Cast.astro';
+import Stills from '../components/Stills.astro';
 import emblem from '../assets/brand/emblem.webp';
 import beam from '../assets/stills/beam.webp';
-// The landing is a single screen for now. To bring back the sections below it, render <HomeSections /> after the header.
 ---
-<Base footer={false} description="Enter VYRA, a cinematic multiverse of worlds, characters, creatures and stories.">
+<Base description="Enter VYRA, a cinematic multiverse of worlds, characters, creatures and stories.">
   <header class="open">
     <div class="bg"><Loop src="/media/loop-fall.mp4" poster={beam} focus="49% 50%" eager /></div>
     <Image class="emblem" src={emblem} alt="" width={480} loading="eager" />
@@ -16,10 +17,12 @@ import beam from '../assets/stills/beam.webp';
       <h1><GlassMark /></h1>
       <div class="enter">
         <p class="lead">A red light falls on a frozen world. It is only the first of many.</p>
-        <a class="btn" href={url('/multiverse')}>Enter the multiverse</a>
+        <Countdown />
       </div>
     </div>
   </header>
+  <Cast />
+  <Stills />
 </Base>
 
 
@@ -27,7 +30,7 @@ import beam from '../assets/stills/beam.webp';
   .open { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: clip; isolation: isolate; padding-bottom: clamp(2rem, 6vh, 4.5rem); }
   .open .bg::after { background: linear-gradient(#07030466, #07030400 35%, #07030480 62%, var(--black)); }
   .open :global(.emblem) { position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: clamp(150px, 26vh, 240px); height: auto; pointer-events: none; opacity: 0; }
-  .enter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.4rem 3rem; margin-top: clamp(1.4rem, 4vh, 2.6rem); }
+  .enter { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.4rem 3rem; margin-top: clamp(1.4rem, 4vh, 2.6rem); }
   .enter .lead { max-width: 34ch; }
 
   /* The emblem holds alone in the dark, then gives way to the valley. */

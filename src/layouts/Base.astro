@@ -8,12 +8,12 @@ import { url } from '../lib/url';
 import Wordmark from '../components/Wordmark.astro';
 import emblem from '../assets/brand/emblem.webp';
 import defaultImage from '../assets/stills/beam.webp';
-interface Props { title?: string; description: string; image?: ImageMetadata; footer?: boolean }
-const { title, description, image = defaultImage, footer = true } = Astro.props;
+interface Props { title?: string; description: string; image?: ImageMetadata; footer?: boolean; noindex?: boolean }
+const { title, description, image = defaultImage, footer = true, noindex = false } = Astro.props;
 const full = title ? `${title} | VYRA` : 'VYRA, the official multiverse';
 const share = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
-// Off the menu for now: ['/species', 'Bestiary'], ['/archives', 'Archives']
-const nav = [['/multiverse', 'Multiverse'], ['/characters', 'Characters'], ['/stories', 'Films']];
+// The site is one landing page for now. When the parked pages return: /multiverse, /characters, /species, /archives, /stories
+const nav = [['/#characters', 'Characters'], ['/#stills', 'Stills']];
 const here = Astro.url.pathname;
 ---
 <!doctype html>
@@ -23,6 +23,7 @@ const here = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, viewport-fit=cover" />
     <title>{full}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#070304" />
     <link rel="icon" href={url('/icon.png')} />
     {Astro.site && <link rel="canonical" href={new URL(here, Astro.site)} />}
@@ -48,5 +49,10 @@ const here = Astro.url.pathname;
         <p>The multiverse is still being charted. Some names in these records are provisional.</p>
       </div>
     </footer>}
+    <script>
+      // Links to a section of this page do not reload it, so close the mobile menu by hand.
+      const menu = document.querySelector<HTMLElement>('#menu')!;
+      menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+    </script>
   </body>
 </html>

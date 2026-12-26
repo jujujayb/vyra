@@ -1,0 +1,36 @@
+---
+import { shownPremiere as date } from '../lib/premiere';
+const units = ['Days', 'Hours', 'Minutes', 'Seconds'];
+---
+<div class="premiere" data-premiere={date}>
+  {date ? (
+    <>
+      <p data-label>The film arrives in</p>
+      <div class="units" role="timer" aria-live="off">{units.map((u) => <span><b data-unit>00</b>{u}</span>)}</div>
+      <p class="when"><time datetime={date} data-when></time></p>
+    </>
+  ) : <><p>The film is coming</p><p class="when">Release date to be announced.</p></>}
+</div>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-premiere]');
+  if (box) {
+    const target = Date.parse(box.dataset.premiere!);
+    const cells = [...box.querySelectorAll<HTMLElement>('[data-unit]')];
+    box.querySelector('[data-when]')!.textContent = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeStyle: 'short' }).format(target) + ', your time';
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+      [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60]
+        .forEach((n, i) => { cells[i].textContent = String(n).padStart(2, '0'); });
+      if (left) return void setTimeout(tick, 1000 - (Date.now() % 1000));
+      box.querySelector('[data-label]')!.textContent = 'The film is here';
+      box.querySelector<HTMLElement>('.units')!.hidden = true;
+    };
+    tick();
+  }
+</script>
+<style>
+  .units { display: grid; grid-template-columns: repeat(4, auto); gap: clamp(1rem, 2.4vw, 2.4rem); margin-block: .5rem .7rem; }
+  .units span { display: grid; color: var(--steel); font-size: .95rem; }
+  b { min-width: 2.15em; font: 400 clamp(1.5rem, 3vw, 2.6rem)/1.25 var(--display); color: #fff; }
+  .when { color: var(--steel); font-size: .95rem; }
+</style>
