@@ -1,4 +1,5 @@
 @view-transition { navigation: auto; }
+@property --tint { syntax: '<color>'; inherits: true; initial-value: #070304; }
 :root {
   color-scheme: dark;
   --black: #070304; --midnight: #14070a; --steel: #b7a4a6; --silver: #f3ecec; --beam: #ff4a48; --hairline: #f3e6e673;
@@ -7,7 +8,7 @@
   --ease: cubic-bezier(.2, .7, .1, 1);
 }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
-html { background: var(--black); scroll-behavior: smooth; }
+html { background: var(--black); scroll-behavior: smooth; transition: --tint .4s linear; }
 body { font: 400 1.0625rem/1.65 'Hanken Grotesk Variable', system-ui, sans-serif; color: var(--silver); background: var(--black); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; text-wrap: balance; overflow-wrap: break-word; }
 h1 { font-size: clamp(1.75rem, 4.6vw, 4rem); }
