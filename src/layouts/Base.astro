@@ -13,7 +13,7 @@ const { title, description, image = defaultImage, footer = true, noindex = false
 const full = title ? `${title} | VYRA` : 'VYRA, the official multiverse';
 const share = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 // The site is one landing page for now. When the parked pages return: /multiverse, /characters, /species, /archives, /stories
-const nav = [['/#characters', 'Characters'], ['/#stills', 'Stills']];
+const nav = [['/#story', 'Story'], ['/#characters', 'Characters'], ['/#stills', 'Stills']];
 const here = Astro.url.pathname;
 ---
 <!doctype html>
@@ -45,8 +45,8 @@ const here = Astro.url.pathname;
     <main id="main"><slot /></main>
     {footer && <footer class="foot">
       <div class="wrap">
-        <a href={url('/')} aria-label="VYRA home"><Image src={emblem} alt="" width={96} densities={[1, 2, 3]} /></a>
-        <p>The multiverse is still being charted. Some names in these records are provisional.</p>
+        <a href={url('/')} aria-label="VYRA home"><Image src={emblem} alt="" width={56} densities={[1, 2, 3]} /></a>
+        <p>© {new Date().getFullYear()} VYRA. All rights reserved.</p>
       </div>
     </footer>}
     <script>

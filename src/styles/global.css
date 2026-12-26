@@ -95,11 +95,11 @@ a:hover .frame .still { scale: 1.05; }
 .filters button[aria-pressed='true'] { color: #fff; border-color: var(--beam); }
 [hidden] { display: none !important; }
 
-.foot { padding-block: clamp(3rem, 6vw, 5rem) 2.5rem; background: linear-gradient(var(--black), var(--midnight)); }
-.foot .wrap { display: flex; align-items: center; gap: 1.6rem 2rem; }
-.foot a { flex: none; margin-left: -6px; } /* the image keeps a margin for its glow */
-.foot img { width: 96px; height: auto; }
-.foot p { color: var(--steel); }
+.foot { padding-block: 1.6rem; }
+.foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.foot a { flex: none; margin-left: -4px; } /* the image keeps a margin for its glow */
+.foot img { width: 56px; height: auto; }
+.foot p { color: var(--steel); font-size: .95rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

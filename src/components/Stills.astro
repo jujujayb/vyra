@@ -1,20 +1,20 @@
 ---
 import { getImage } from 'astro:assets';
 import Still from './Still.astro';
-import running from '../assets/stills/running.webp';
-import ice from '../assets/stills/under-ice.webp';
-import crater from '../assets/stills/crater-beam.webp';
-import awake from '../assets/stills/awake.webp';
-import watched from '../assets/stills/watched.webp';
 import warband from '../assets/stills/warband.webp';
+import glow from '../assets/stills/red-eye-glow.webp';
+import valley from '../assets/stills/valley.webp';
+import dive from '../assets/stills/dive.webp';
+import profile from '../assets/stills/warlord-profile.webp';
+import charge from '../assets/stills/charge.webp';
 // Nothing from the last act here: the ending stays a surprise.
 const stills = await Promise.all([
-  [running, 'Two white horned beasts running through the snow'],
-  [ice, 'The beasts swimming beneath the ice'],
-  [crater, 'A column of red light striking the centre of a crater'],
-  [awake, 'The Fallen opening his golden eyes'],
-  [watched, 'A lone figure in a clearing, seen from between the trees'],
   [warband, 'The Warlord and two of his warriors'],
+  [glow, 'Red Eye under the ice, its eyes lit red'],
+  [valley, 'A frozen valley split by a canyon'],
+  [dive, 'The two beasts seen from high above dark water'],
+  [profile, 'The Warlord leading his band out of the forest'],
+  [charge, 'The Fallen running through the snow, fists closed'],
 ].map(async ([src, alt]) => ({ src: src as ImageMetadata, alt: alt as string, full: (await getImage({ src: src as ImageMetadata, width: 1920, format: 'webp' })).src })));
 ---
 <section class="wrap stills" id="stills" aria-labelledby="stills-title">
