@@ -6,8 +6,8 @@ role: Companion
 species: horned-beast
 origin: frozen-reach
 summary: The smaller beast, always one stride away from the other.
-image: ../../assets/stills/gold-eye.webp
-focus: 50% 40%
+image: ../../assets/stills/gold-eye-wakes.webp
+focus: 86% 50%
 personality: Focused and loyal. It follows without looking back, then picks its own opponent.
 abilities:
   - Runs at full speed through deep snow
@@ -19,6 +19,7 @@ relationships:
   - with: the-warlord
     nature: Enemy
 gallery:
+  - ../../assets/stills/gold-eye.webp
   - ../../assets/stills/running.webp
   - ../../assets/stills/under-ice.webp
   - ../../assets/stills/struck.webp

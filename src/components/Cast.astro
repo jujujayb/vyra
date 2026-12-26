@@ -1,7 +1,9 @@
 ---
 import Still from './Still.astro';
 import { list } from '../lib/universe';
-const cast = await list('characters');
+// Kept off the landing until the film is out.
+const later = ['iron-helm', 'red-hood'];
+const cast = (await list('characters')).filter((c) => !later.includes(c.id));
 ---
 <section class="cast" id="characters" aria-labelledby="cast">
   <h2 id="cast" class="wrap">Drawn to the light</h2>

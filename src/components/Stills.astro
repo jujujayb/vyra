@@ -4,7 +4,7 @@ import Still from './Still.astro';
 import warband from '../assets/stills/warband.webp';
 import glow from '../assets/stills/red-eye-glow.webp';
 import valley from '../assets/stills/valley.webp';
-import dive from '../assets/stills/dive.webp';
+import running from '../assets/stills/running.webp';
 import profile from '../assets/stills/warlord-profile.webp';
 import charge from '../assets/stills/charge.webp';
 // Nothing from the last act here: the ending stays a surprise.
@@ -12,7 +12,7 @@ const stills = await Promise.all([
   [warband, 'The Warlord and two of his warriors'],
   [glow, 'Red Eye under the ice, its eyes lit red'],
   [valley, 'A frozen valley split by a canyon'],
-  [dive, 'The two beasts seen from high above dark water'],
+  [running, 'The two beasts running through the snow'],
   [profile, 'The Warlord leading his band out of the forest'],
   [charge, 'The Fallen running through the snow, fists closed'],
 ].map(async ([src, alt]) => ({ src: src as ImageMetadata, alt: alt as string, full: (await getImage({ src: src as ImageMetadata, width: 1920, format: 'webp' })).src })));
