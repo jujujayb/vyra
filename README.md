@@ -1,0 +1,48 @@
+# VYRA
+
+The official website of the VYRA multiverse. Built with [Astro](https://astro.build): static pages, no server or database.
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # checks every entry and link, then writes dist/
+```
+
+## Adding to the universe
+
+Every world, character, species, civilization, record and film is one Markdown file in `src/content/`. Add a file and its page, gallery entry and links are created.
+
+| Folder | Page |
+| --- | --- |
+| `worlds/` | `/multiverse/...` |
+| `characters/` | `/characters/...` |
+| `species/` | `/species/...` |
+| `civilizations/` | `/civilizations/...` |
+| `archives/` (Event, Legend, Artifact, Mystery, History) | `/archives/...` |
+| `stories/` (Film, Episode, Short film, Narrative project) | `/stories/...` |
+
+The file name is the id: `characters/red-eye.md` is `red-eye`. Use ids to link entries:
+
+```yaml
+origin: frozen-reach
+affiliations: [war-band]
+relationships:
+  - with: the-warlord
+    nature: Enemy
+```
+
+Declare each link once. It shows on both pages, and the build stops with a clear message if an id does not exist. The fields of each type are in `src/content.config.ts`.
+
+- **Images** go in `src/assets/stills/`. `focus: 60% 40%` sets the point that stays visible when an image is cropped.
+- **Renaming**: change `title` and remove `workingTitle: true`. Rename the file too if the address should change, then update the ids that point to it.
+- **Planets**: a world's `planet` field picks its 3D model on the map. Only `ice` exists so far; add new ones in `src/lib/planets.ts` and list them in `src/content.config.ts`.
+
+## Video
+
+`public/media/` holds web versions only (the film is 720p). Keep masters out of the repository. Some hosts refuse files over 25 MB, so longer films should go on a video host, with its URL in the story's `video` field.
+
+## Going live
+
+Every push to `main` builds and publishes the site to GitHub Pages (`.github/workflows/deploy.yml`). The address comes from the repository's Pages settings: after changing the custom domain there, run the workflow again.
+
+Internal links written by hand go through `url()` from `src/lib/url.ts`, so they work on any address.

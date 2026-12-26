@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import { list, href } from '../../lib/universe';
+const species = await list('species');
+---
+<Base title="Creatures and species" description="The bestiary of the VYRA multiverse: creatures, monsters, animals and intelligent species." image={species[0].data.image}>
+  <h1 class="sr">Creatures and species</h1>
+  {species.map((s) => (
+    <section class="one">
+      <a href={href(s)}>
+        <Hero level="h2" title={s.data.title} lead={s.data.summary} image={s.data.image} focus={s.data.focus}><span class="text-link">{s.data.kind}: open the record</span></Hero>
+      </a>
+    </section>
+  ))}
+</Base>
+<style>
+  .one a { display: block; }
+  .one a:focus-visible { outline-offset: -4px; }
+</style>

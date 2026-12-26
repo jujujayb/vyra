@@ -1,0 +1,50 @@
+---
+import { getEntry, getEntries, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Still from '../../components/Still.astro';
+import Connections from '../../components/Connections.astro';
+import { list, href, relationships } from '../../lib/universe';
+export async function getStaticPaths() { return (await list('characters')).map((entry) => ({ params: { id: entry.id }, props: { entry } })); }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const species = d.species && (await getEntry(d.species));
+const origin = d.origin && (await getEntry(d.origin));
+const groups = await getEntries(d.affiliations);
+const bonds = await relationships(entry);
+---
+<Base title={d.title} description={d.summary} image={d.image}>
+  <Hero title={d.title} lead={d.summary} image={d.image} focus={d.focus} />
+  <div class="wrap body">
+    <div class="prose"><Content /></div>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>{d.role}</dd></div>
+      <div><dt>Species</dt><dd>{species ? <a href={href(species)}>{species.data.title}</a> : 'Unknown'}</dd></div>
+      <div><dt>Origin</dt><dd>{origin ? <a href={href(origin)}>{origin.data.title}</a> : 'Unknown'}</dd></div>
+      {groups.length > 0 && <div><dt>Affiliation</dt><dd>{groups.map((g) => <a href={href(g)}>{g.data.title}</a>)}</dd></div>}
+      <div><dt>Personality</dt><dd>{d.personality}</dd></div>
+      {d.abilities.length > 0 && <div><dt>Abilities</dt><dd><ul>{d.abilities.map((a) => <li>{a}</li>)}</ul></dd></div>}
+    </dl>
+  </div>
+  {d.gallery.length > 0 && <div class="reel" tabindex="0" role="region" aria-label="Images">{d.gallery.map((g) => <Still src={g} sizes="70vw" alt={`${d.title} in the film`} />)}</div>}
+  {bonds.length > 0 && (
+    <section class="wrap bonds" aria-labelledby="bonds">
+      <h2 id="bonds">Relationships</h2>
+      <ul>{bonds.map(({ character: c, nature }) => (
+        <li><a href={href(c)}><span class="frame"><Still src={c.data.image} focus={c.data.focus} sizes="400px" /></span><strong>{c.data.title}</strong><span>{nature}</span></a></li>
+      ))}</ul>
+    </section>
+  )}
+  <Connections entry={entry} omit={['characters', 'species', 'worlds', 'civilizations']} />
+</Base>
+<style>
+  .facts ul li + li { margin-top: .35rem; }
+  .reel { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #7a2a33 transparent; }
+  .reel :global(.still) { flex: none; width: min(84vw, 1100px); height: auto; aspect-ratio: 16 / 9; scroll-snap-align: center; }
+  .bonds { padding-block: clamp(3rem, 8vw, 7rem) 0; }
+  .bonds ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 2rem 1.4rem; margin-top: 2.2rem; }
+  .bonds .frame { aspect-ratio: 1; margin-bottom: 1rem; }
+  .bonds strong { display: block; font: 400 1.05rem/1.4 var(--display); }
+  .bonds a > span:last-child { color: var(--steel); }
+</style>

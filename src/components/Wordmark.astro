@@ -1,0 +1,7 @@
+---
+import { WIDTH, HEIGHT, letters } from '../lib/wordmark';
+interface Props { class?: string }
+---
+<svg class={Astro.props.class} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="VYRA" fill="currentColor">
+  {letters.map((l) => <path transform={`translate(${l.x})`} d={l.d} />)}
+</svg>

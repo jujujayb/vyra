@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Connections from '../../components/Connections.astro';
+import { list } from '../../lib/universe';
+export async function getStaticPaths() { return (await list('civilizations')).map((entry) => ({ params: { id: entry.id }, props: { entry } })); }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+---
+<Base title={d.title} description={d.summary} image={d.image}>
+  <Hero title={d.title} lead={d.summary} image={d.image} focus={d.focus} />
+  <div class="wrap body">
+    <div class="prose"><Content /></div>
+    <dl class="facts">
+      {d.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+    </dl>
+  </div>
+  <Connections entry={entry} />
+</Base>

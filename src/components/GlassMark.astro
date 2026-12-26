@@ -1,0 +1,28 @@
+---
+// The wordmark as cut glass: whatever plays behind it shows through the letters, blurred and lit.
+import { WIDTH, HEIGHT, letters } from '../lib/wordmark';
+---
+<div class="glassmark">
+  <div class="glass"></div>
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="VYRA">
+    <defs>
+      <clipPath id="vyra-letters" clipPathUnits="objectBoundingBox">
+        {letters.map((l) => <path transform={`scale(${1 / WIDTH} ${1 / HEIGHT}) translate(${l.x})`} d={l.d} />)}
+      </clipPath>
+    </defs>
+    {letters.map((l) => <path class="edge" transform={`translate(${l.x})`} d={l.d} />)}
+  </svg>
+</div>
+<style>
+  .glassmark { position: relative; width: 100%; max-width: 1400px; aspect-ratio: 1652 / 245; }
+  .glass { position: absolute; inset: 0; clip-path: url(#vyra-letters);
+    background: linear-gradient(#ffffff40, #ffffff14 55%, #ffffff2e);
+    -webkit-backdrop-filter: blur(12px) brightness(1.45) saturate(1.5); backdrop-filter: blur(12px) brightness(1.45) saturate(1.5); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .edge { fill: none; stroke: var(--hairline); stroke-width: 1px; stroke-miterlimit: 10; vector-effect: non-scaling-stroke; }
+  /* Fade the pieces themselves: a fading parent would hide the footage from the glass. */
+  @media (prefers-reduced-motion: no-preference) {
+    .glass, svg { animation: appear 1.6s 1.9s both; }
+    @keyframes appear { from { opacity: 0; } }
+  }
+</style>
