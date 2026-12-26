@@ -10,11 +10,11 @@ npm run build    # checks every entry and link, then writes dist/
 
 ## Landing only, for now
 
-The site is one page: opening with countdown, story told by scrolling (`src/components/Story.astro`), characters, stills.
+The site is one page: opening with countdown, characters, stills.
 
 - **Release date**: set `premiere` in `src/lib/premiere.ts`. Until then the public site says the date is not announced; `npm run dev` shows a sample countdown.
 - **Parked pages** start with `_` in `src/pages/`, which Astro skips. To bring one back, remove the `_` and add it to `nav` in `src/layouts/Base.astro`.
-- **The film** waits in `parked/`, so it is not published. Move it to `public/media/` on release day.
+- **The film** and the under-ice loop wait in `parked/`, so they are not published. Move them to `public/media/` when their pages return.
 
 ## Adding to the universe
 
