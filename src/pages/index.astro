@@ -21,6 +21,23 @@ import beam from '../assets/stills/beam.webp';
       </div>
     </div>
   </header>
+  <script is:inline>
+    // Safari on iPhone paints the page colour behind its top bar, and only lets content through once the page is scrolled.
+    // So the opening is taller there, and the page starts scrolled past that extra strip.
+    if (/iPhone/.test(navigator.userAgent)) {
+      const root = document.documentElement;
+      root.classList.add('under-bar');
+      let touched = false;
+      addEventListener('touchstart', () => { touched = true; }, { once: true, passive: true });
+      const start = () => {
+        const strip = parseFloat(getComputedStyle(root).getPropertyValue('--strip'));
+        if (!touched && !location.hash && scrollY < strip) scrollTo({ top: strip, behavior: 'instant' });
+      };
+      start();
+      addEventListener('DOMContentLoaded', start);
+      addEventListener('load', start);
+    }
+  </script>
   <Cast />
   <Stills />
 </Base>
@@ -30,6 +47,10 @@ import beam from '../assets/stills/beam.webp';
   .open { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: clip; isolation: isolate; padding-bottom: clamp(2rem, 6vh, 4.5rem); }
   .open .bg::after { background: linear-gradient(#07030466, #07030400 35%, #07030480 62%, var(--black)); }
   .open :global(.emblem) { position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: clamp(150px, 26vh, 240px); height: auto; pointer-events: none; opacity: 0; }
+  :global(html.under-bar) { --strip: 130px; }
+  :global(html.under-bar) .open { min-height: calc(100svh + var(--strip)); }
+  :global(html.under-bar) .open :global(.emblem) { top: calc(50% + var(--strip) / 2); }
+  :global(html.under-bar .nav) { padding-top: calc(var(--strip) + 1.4rem); background: linear-gradient(#07030466, #07030400); }
   .enter { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.4rem 3rem; margin-top: clamp(1.4rem, 4vh, 2.6rem); }
   .enter .lead { max-width: 34ch; }
 

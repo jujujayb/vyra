@@ -29,6 +29,7 @@ const cast = (await list('characters')).filter((c) => !later.includes(c.id));
     li:hover, ul:not(:hover) li:first-child { flex: 2.8; }
   }
   @media (max-width: 820px) {
+    .cast { padding-top: 7.5rem; }
     ul { flex-direction: column; height: auto; }
     li { flex: none; height: 74vw; max-height: 460px; }
   }
