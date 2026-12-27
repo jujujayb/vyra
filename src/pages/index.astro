@@ -13,7 +13,7 @@ import beam from '../assets/stills/beam.webp';
     <div class="bg"><Loop src="/media/loop-fall.mp4" poster={beam} focus="49% 50%" eager /></div>
     <Image class="emblem" src={emblem} alt="" width={480} loading="eager" />
     <div class="wrap">
-      <h1 class="intro">A red light falls on a frozen world. It is only the first of many.</h1>
+      <h1 class="phrase intro">A red light falls on a frozen world. It is only the first of many.</h1>
       <div class="release"><Countdown /></div>
     </div>
   </header>
@@ -57,7 +57,7 @@ import beam from '../assets/stills/beam.webp';
   .hero :global(.emblem) { position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: clamp(150px, 26vh, 240px); height: auto; pointer-events: none; opacity: 0; }
   .hero { transition: --edge var(--fast) linear; }
   .hero .wrap { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space) 3rem; }
-  .intro { max-width: 21ch; font: 400 var(--title-l)/1.22 var(--sans); letter-spacing: -.01em; }
+  .intro { max-width: 21ch; color: #fff; }
 
   @media (max-width: 900px) { .hero :global(.emblem) { top: 32%; } } /* clear of the text */
 

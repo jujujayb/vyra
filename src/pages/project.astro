@@ -32,7 +32,7 @@ const gives = [
 
   <section class="wrap split story" aria-labelledby="story">
     <div class="letter">
-      <h2 id="story">I came for <a class="link" href="https://x.com/RTFKT" target="_blank" rel="noopener">CloneX</a>. I stayed for the people.</h2>
+      <h2 class="phrase" id="story">I came for <a class="link" href="https://x.com/RTFKT" target="_blank" rel="noopener">CloneX</a>. <span>I stayed for the people.</span></h2>
       <p>I was there the day it launched, and I found friends. Soon I was making things for every community I could, just to keep us all going. Different collections, different worlds, and still it felt like one big family.</p>
       <p>When RTFKT shut down, it hurt. Maybe you felt it too. 2026 was a hard year for me. I got scammed multiple times, and I had to step back to find my focus again.</p>
       <p>So I'm building VYRA, the place I always hoped we'd have: one world where characters from every collection can meet, fight side by side and share the same story. 3D and design have always been my thing, and with what AI makes possible today, we can really make it.</p>
@@ -43,7 +43,7 @@ const gives = [
       </div>
       <div class="marks">{photos.map((_, i) => <button type="button" aria-label={`Show image ${i + 1} of ${photos.length}`} aria-current={i === 0 ? 'true' : 'false'} />)}</div>
     </div>
-    <p class="call">Whatever you hold, wherever you come from, there's a place for you here. <span>Let's build it together.</span></p>
+    <p class="phrase call">Whatever you hold, wherever you come from, there's a place for you here. <span>Let's build it together.</span></p>
   </section>
 
   <section class="wrap gives" aria-labelledby="gives">
@@ -100,12 +100,11 @@ const gives = [
   /* The picture moves slower than its frame. */
   @keyframes glide { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
   .story { row-gap: 2.5rem; padding-block: var(--gap); }
-  .story h2 { margin-bottom: var(--space); font-size: var(--title-l); }
+  .story h2 { margin-bottom: var(--space); }
   .story .link { padding: 0; line-height: inherit; }
-  .story p { color: var(--steel); line-height: 1.6; }
+  .letter p { color: var(--steel); line-height: 1.6; }
   .story p + p { margin-top: 1.3em; }
-  .story .call { grid-column: 1 / -1; margin-block: clamp(1.5rem, 4vw, 3.5rem); font-size: var(--title-l); line-height: 1.3; text-align: center; text-wrap: balance; }
-  .story .call span { display: block; color: #fff; }
+  .story .call { grid-column: 1 / -1; margin-block: clamp(1.5rem, 4vw, 3.5rem); text-align: center; }
   .give { --edge: var(--beam); --g1: 71.3%; --g2: 90%; --g3: 78%; --g4: 38%; display: grid; align-items: center; min-height: 330px; margin: var(--gap) var(--side); padding: var(--pad); border-radius: var(--round); isolation: isolate; }
   /* The beam is 48.8% across its image: focus keeps it there at any crop, and the emblem is centred on it. */
   .light { position: absolute; z-index: -1; inset: 0; border-radius: inherit; overflow: clip; }
