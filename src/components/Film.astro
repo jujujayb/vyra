@@ -8,7 +8,7 @@ const poster = await getImage({ src: beam, width: 1920, format: 'webp' });
 ---
 <button class="btn play" type="button" data-watch hidden>Watch the film</button>
 <dialog class="film screen" aria-label="The film">
-  <video data-src={url('/media/film.mp4')} data-poster={poster.src} controls playsinline preload="none"></video>
+  <video data-src={url('/media/film.mp4')} data-light={url('/media/film-720.mp4')} data-poster={poster.src} controls playsinline preload="none"></video>
   <div class="after" hidden>
     <h2 tabindex="-1">This is only the first of many</h2>
     <p class="lead">VYRA is a multiverse in the making. You can help decide what comes next.</p>
@@ -26,10 +26,12 @@ const poster = await getImage({ src: beam, width: 1920, format: 'webp' });
   const after = dialog.querySelector<HTMLElement>('.after')!;
   const failed = dialog.querySelector<HTMLElement>('.failed')!;
   const loops = document.querySelectorAll<HTMLVideoElement>('video[data-loop]');
+  // Phones, and anyone saving data, get the 720p film: less than half the weight, and hard to tell apart on a small screen.
+  const light = Math.min(screen.width, screen.height) < 600 || (navigator as any).connection?.saveData;
   const play = () => {
     after.hidden = failed.hidden = true;
     film.hidden = false;
-    if (!film.src || film.error) { film.poster = film.dataset.poster!; film.src = film.dataset.src!; }
+    if (!film.src || film.error) { film.poster = film.dataset.poster!; film.src = (light ? film.dataset.light : film.dataset.src)!; }
     if (film.ended) film.currentTime = 0;
     film.play().catch(() => {}); // the controls stay available if the browser refuses
   };
