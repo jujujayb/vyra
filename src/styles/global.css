@@ -82,11 +82,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* Full-screen openings */
 .hero { position: relative; display: grid; align-items: end; min-height: calc(100svh - 2 * var(--frame)); margin: var(--top) var(--side) 0; border-radius: var(--round); padding-block: 8rem var(--pad); isolation: isolate; }
-.hero.short { min-height: min(78svh, 760px); }
+.hero.short { min-height: min(46svh, 400px); }
 /* Round the footage, not the whole block: Chrome cannot cut the glass letters inside a rounded clip. */
 .bg { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: clip; }
 .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#07030400 30%, #070304a6 74%, #070304d9), linear-gradient(90deg, #07030459, #07030400 55%); }
 .hero .title { max-width: 16ch; font-size: clamp(1.75rem, 4.6vw, 4rem); }
+.hero.short .title { max-width: 24ch; font-size: clamp(1.75rem, 3.6vw, 3.1rem); }
 .hero .lead { margin-top: 1.1rem; }
 .hero .btn, .hero .text-link { margin-top: 1.8rem; }
 .loop, .loop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
