@@ -102,6 +102,9 @@ li:nth-child(4n) > .rim { --g1: 88%; --g2: 37%; --g3: 47%; --g4: 86%; }
 .home, .menu { display: flex; align-items: center; min-height: 52px; }
 .home svg { width: 100px; color: #fff; }
 #menu { color: #fff; border: 0; }
+#menu a { display: flex; align-items: center; gap: .5em; }
+#menu a svg { width: .55em; height: auto; transition: translate var(--fast) var(--ease); } /* this link scrolls down the page */
+#menu a:hover svg { translate: 0 2px; }
 @media (min-width: 901px) {
   .menu { display: none; }
   #menu { display: flex; position: static; margin: 0 -1.1rem 0 0; padding: 0; width: auto; overflow: visible; background: none; }
