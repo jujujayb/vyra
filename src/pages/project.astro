@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Still from '../components/Still.astro';
+import { address } from '../lib/support';
+import valley from '../assets/stills/valley.webp';
+import running from '../assets/stills/running.webp';
+const gives = [
+  ['More films, more often', 'Every contribution goes into making the next images, scenes and films, so the story moves faster.'],
+  ['A say in what comes next', 'Supporters help shape where the story goes: which world opens, and who we follow into it.'],
+  ['Your NFT in the story', 'Own a character? Put it forward. Supporters have a say in which ones join the VYRA universe.'],
+];
+---
+<Base title="The project" description="VYRA is a multiverse of films made by an interactive designer, and shaped with the people who support it." image={valley}>
+  <header class="hero short">
+    <div class="bg"><Still src={valley} eager /></div>
+    <div class="wrap">
+      <h1 class="title">I'm building a multiverse, one film at a time</h1>
+    </div>
+  </header>
+
+  <section class="wrap about">
+    <div class="prose">
+      <p>I'm an interactive designer, and making things is what drives me. VYRA is where it all comes together: films, characters and worlds that belong to one larger story.</p>
+      <p>The first film opens in a frozen world. Others will follow, each adding a place, a creature or a hero to the same universe. It is a long project, and a big one. I want to build it with the people who watch it.</p>
+    </div>
+    <span class="frame"><Still src={running} alt="Two beasts running through the snow" sizes="(max-width: 820px) 100vw, 45vw" /></span>
+  </section>
+
+  <section class="wrap gives" aria-labelledby="gives">
+    <h2 id="gives">What your support changes</h2>
+    <dl>{gives.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+
+  <section class="wrap give" id="support" aria-labelledby="give">
+    <h2 id="give">Support VYRA</h2>
+    <p class="lead">Give what you want. Every amount helps make the next film.</p>
+    <div class="address">
+      <input value={address} readonly aria-label="VYRA wallet address" spellcheck="false" />
+      <button class="btn" type="button"><span aria-live="polite">Copy address</span></button>
+    </div>
+    <p class="note">A contribution is a gift to the project. It is not an investment and does not buy a share of VYRA.</p>
+  </section>
+</Base>
+<script>
+  const field = document.querySelector<HTMLInputElement>('.address input')!;
+  const button = document.querySelector<HTMLButtonElement>('.address button')!;
+  const label = button.querySelector('span')!;
+  let timer = 0;
+  field.addEventListener('focus', () => field.select());
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      label.textContent = 'Copied';
+    } catch {
+      field.focus();
+      label.textContent = 'Selected, now copy';
+    }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (label.textContent = 'Copy address'), 2500);
+  });
+</script>
+<style>
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem clamp(2rem, 7vw, 7rem); align-items: center; padding-block: clamp(3rem, 8vw, 7rem); }
+  .about .frame { aspect-ratio: 4 / 3; }
+  .gives h2 { margin-bottom: 2.4rem; }
+  dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem clamp(2rem, 7vw, 7rem); padding-block: 1.8rem; border-top: 1px solid #ffffff1c; }
+  dt { font: 1.15rem/1.4 var(--display); }
+  dd { margin: 0; color: var(--steel); font-size: 1.15rem; max-width: 46ch; }
+  .give { padding-block: clamp(5rem, 11vw, 10rem) clamp(4rem, 8vw, 7rem); }
+  .give .lead { margin-top: 1rem; }
+  .address { display: flex; margin-top: 2.2rem; max-width: 860px; }
+  .address input { flex: 1; min-height: 56px; padding: .8rem 1.2rem; font: 1rem/1.5 ui-monospace, 'SF Mono', monospace; color: #fff; background: #1c060a4d; border: 1px solid var(--hairline); border-right: 0; border-radius: 0; text-overflow: ellipsis; }
+  .address .btn { flex: none; min-width: 200px; justify-content: space-between; }
+  .address .btn::after { content: none; }
+  .note { margin-top: 1.2rem; color: var(--steel); font-size: .95rem; }
+  @media (max-width: 820px) {
+    .about, dl > div { grid-template-columns: minmax(0, 1fr); }
+    .address { flex-direction: column; }
+    .address input { flex: none; border-right: 1px solid var(--hairline); border-bottom: 0; font-size: 16px; }
+    /* Safari shows the page colour behind its top bar: start from it. */
+    .bg::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 30%; background: linear-gradient(var(--black), transparent); }
+  }
+</style>

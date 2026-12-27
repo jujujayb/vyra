@@ -13,7 +13,7 @@ const { title, description, image = defaultImage, footer = true, noindex = false
 const full = title ? `${title} | VYRA` : 'VYRA, the official multiverse';
 const share = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 // The site is one landing page for now. When the parked pages return: /multiverse, /characters, /species, /archives, /stories
-const nav = [['/#characters', 'Characters'], ['/#stills', 'Stills']];
+const nav = [['/#characters', 'Characters'], ['/#stills', 'Stills'], ['/project', 'Project']];
 const here = Astro.url.pathname;
 ---
 <!doctype html>
