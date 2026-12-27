@@ -18,7 +18,7 @@ The site is one page: opening with countdown, characters, stills.
 
 ## Design system
 
-Run `npm run dev` and open `/design`: colours, type, spacing, controls and cards, shown with the real code. It is not published.
+`/design` shows colours, type, spacing, controls and cards with the real code. It is published but unlisted: no page links to it and search engines are told to skip it.
 
 - `src/styles/tokens.css`: every colour, size, radius and speed. Change a value here and the whole site follows.
 - `src/styles/global.css`: shared pieces (`.btn`, `.link`, `.rim`, `.hero`, `.slides`, `.split`, `.screen`).
