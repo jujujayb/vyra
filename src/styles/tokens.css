@@ -11,7 +11,7 @@
   --shade: color-mix(in srgb, var(--black) 85%, transparent); /* over a picture, under text */
 
   /* Type: five sizes, whole pixels. rem, so they follow the reader's own text size. */
-  --display: 'Michroma', 'Eurostile Extended', sans-serif; /* page and section titles, countdown */
+  --display: 'Michroma', 'Eurostile Extended', sans-serif; /* banner and section titles, countdown */
   --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --title-l: 2.5rem; --title: 1.75rem; --title-s: 1.375rem; --text: 1.0625rem; --text-s: .9375rem; /* 40 28 22 17 15 */
 
