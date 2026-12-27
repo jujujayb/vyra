@@ -22,7 +22,7 @@ const looks: Record<string, { figure: ImageMetadata; scene: ImageMetadata; light
   'gold-eye': { figure: goldEye, scene: valley, light: '#ffc545', w: 84, x: 12, y: -9, tw: 126, tx: 33, ty: -7,
     text: 'Smaller, lighter and always a step ahead. It runs beside Red Eye wherever the trail leads.' },
   'the-warlord': { figure: warlord, scene: forest, light: '#a9c46a', w: 96, x: 86.5, y: -6, tw: 126, tx: 56,
-    text: 'He leads his band through the frozen forest, and expects everyone in his path to kneel.' },
+    text: 'He leads his band through the frozen forest, and expects anyone who crosses his path to kneel.' },
 };
 // Characters without a figure stay off the landing until the film is out.
 const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({ ...c.data, ...looks[c.id] }));
