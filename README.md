@@ -14,7 +14,7 @@ The site is one page: opening with countdown, characters, stills.
 
 - **Release date**: set `premiere` in `src/lib/premiere.ts`. Until then the public site says the date is not announced; `npm run dev` shows a sample countdown.
 - **Parked pages** start with `_` in `src/pages/`, which Astro skips. To bring one back, remove the `_` and add it to `nav` in `src/layouts/Base.astro`.
-- **The film** and the under-ice loop wait in `parked/`, so they are not published. Move them to `public/media/` when their pages return.
+- **The film** is `public/media/film.mp4`. Its button appears on the home page when the countdown ends (`src/components/Film.astro`). The under-ice loop waits in `parked/`, so it is not published.
 
 ## Adding to the universe
 
@@ -47,7 +47,7 @@ Declare each link once. It shows on both pages, and the build stops with a clear
 
 ## Video
 
-`public/media/` holds web versions only (the film is 720p). Keep masters out of the repository. Some hosts refuse files over 25 MB, so longer films should go on a video host, with its URL in the story's `video` field.
+`public/media/` holds web versions only (the film is 1080p). Keep masters out of the repository. Some hosts refuse files over 25 MB, so longer films should go on a video host, with its URL in the story's `video` field.
 
 ## Going live
 

@@ -1,4 +1,5 @@
 ---
+import Cross from '../components/Cross.astro';
 import '@fontsource/michroma/latin.css';
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
@@ -39,7 +40,7 @@ const here = Astro.url.pathname;
       <button class="menu" popovertarget="menu">Menu</button>
       <div id="menu" popover>
         {nav.map(([path, label]) => <a href={url(path)} aria-current={here.startsWith(url(path)) ? 'page' : undefined}>{label}</a>)}
-        <button class="menu" popovertarget="menu" popovertargetaction="hide">Close</button>
+        <button class="menu" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><Cross /></button>
       </div>
     </nav>
     <main id="main"><slot /></main>

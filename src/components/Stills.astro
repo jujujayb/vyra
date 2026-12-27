@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import Still from './Still.astro';
+import Cross from './Cross.astro';
 import warband from '../assets/stills/warband.webp';
 import glow from '../assets/stills/red-eye-glow.webp';
 import valley from '../assets/stills/valley.webp';
@@ -17,16 +18,16 @@ const stills = await Promise.all([
   [charge, 'The Fallen running through the snow, fists closed'],
 ].map(async ([src, alt]) => ({ src: src as ImageMetadata, alt: alt as string, full: (await getImage({ src: src as ImageMetadata, width: 1920, format: 'webp' })).src })));
 ---
-<section class="wrap stills" id="stills" aria-labelledby="stills-title">
-  <h2 id="stills-title">From the film</h2>
+<section class="stills" id="stills" aria-labelledby="stills-title">
+  <h2 id="stills-title" class="wrap">From the film</h2>
   <ul>
     {stills.map((s, i) => (
-      <li><button type="button" class="frame" data-full={s.full} aria-label={`Enlarge: ${s.alt}`}>
+      <li><button type="button" class="frame rim" data-full={s.full} aria-label={`Enlarge: ${s.alt}`}>
         <Still src={s.src} alt={s.alt} sizes={i === 0 || i === 5 ? '(max-width: 700px) 100vw, 66vw' : '(max-width: 700px) 50vw, 33vw'} />
       </button></li>
     ))}
   </ul>
-  <dialog aria-label="Still from the film"><img alt="" /><button type="button">Close</button></dialog>
+  <dialog aria-label="Still from the film"><div class="view"><img alt="" /><button class="close" type="button" aria-label="Close"><Cross /></button></div></dialog>
 </section>
 <script>
   const dialog = document.querySelector<HTMLDialogElement>('.stills dialog')!;
@@ -39,21 +40,23 @@ const stills = await Promise.all([
   dialog.addEventListener('click', () => dialog.close());
 </script>
 <style>
-  .stills { padding-block: clamp(4rem, 9vw, 8rem); }
-  h2 { margin-bottom: 2.4rem; }
-  ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stills { padding-block: var(--gap); }
+  h2 { margin-bottom: 1.8rem; }
+  ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--frame); margin-inline: var(--side); }
   li:first-child { grid-area: 1 / 1 / 3 / 3; }
   li:last-child { grid-area: 3 / 2 / 5 / 4; }
   li:nth-child(4), li:nth-child(5) { grid-column: 1; }
   .frame { width: 100%; height: 100%; aspect-ratio: 16 / 9; padding: 0; }
   li:first-child .frame, li:last-child .frame { aspect-ratio: auto; }
+  .frame:hover { --edge: var(--beam); }
   .frame:hover .still { scale: 1.04; }
   dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; color: inherit; background: #070304f2; }
   dialog[open] { display: grid; place-items: center; }
-  dialog img { width: min(100vw, 170dvh); max-height: 100dvh; object-fit: contain; }
-  dialog button { position: absolute; top: 1.4rem; right: var(--gutter); min-height: 44px; padding-inline: .8rem; background: #070304b3; }
+  .view { position: relative; width: min(100vw - 2 * var(--frame), 165dvh); }
+  .view img { display: block; width: 100%; height: auto; border-radius: var(--round-c); }
+  .view .close { position: absolute; top: clamp(.7rem, 1.5vw, 1.4rem); right: clamp(.7rem, 1.5vw, 1.4rem); }
   @media (max-width: 700px) {
-    ul { grid-template-columns: 1fr 1fr; gap: 8px; }
+    ul { grid-template-columns: 1fr 1fr; }
     li:nth-child(n) { grid-area: auto; }
     li:first-child, li:last-child { grid-column: 1 / -1; }
     li:first-child .frame, li:last-child .frame { aspect-ratio: 16 / 9; }
