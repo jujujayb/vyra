@@ -12,14 +12,14 @@ import forest from '../assets/cast/forest.webp';
 import crater from '../assets/stills/crater.webp';
 import beam from '../assets/stills/beam.webp';
 import valley from '../assets/stills/valley.webp';
-// Wide card: w is the figure's width, x its centre, y its top, in % of the card. Tall card (small screens): tw, tx.
+// Wide card: w is the figure's width, x its centre, y its top, in % of the card. Tall card (small screens): tw, tx, ty.
 // Keep whatever reaches the bottom of the card within its sides: only the upper body may spill out.
-const looks: Record<string, { figure: ImageMetadata; scene: ImageMetadata; light: string; text: string; w: number; x: number; y: number; tw: number; tx: number }> = {
+const looks: Record<string, { figure: ImageMetadata; scene: ImageMetadata; light: string; text: string; w: number; x: number; y: number; tw: number; tx: number; ty?: number }> = {
   'the-fallen': { figure: fallen, scene: crater, light: '#ff4a48', w: 47, x: 75.5, y: -6, tw: 82, tx: 50,
     text: "Quiet, stubborn and quick with his fists. He never starts a fight, but he won't walk away from one." },
-  'red-eye': { figure: redEye, scene: beam, light: '#ff4a48', w: 70, x: 16, y: -6, tw: 96, tx: 43,
+  'red-eye': { figure: redEye, scene: beam, light: '#ff4a48', w: 70, x: 16, y: -6, tw: 114, tx: 36, ty: -5,
     text: 'The bigger of the two beasts, and the first to charge. Its eyes burn brighter when it gets angry.' },
-  'gold-eye': { figure: goldEye, scene: valley, light: '#ffc545', w: 84, x: 12, y: -9, tw: 96, tx: 43,
+  'gold-eye': { figure: goldEye, scene: valley, light: '#ffc545', w: 84, x: 12, y: -9, tw: 126, tx: 33, ty: -7,
     text: 'Smaller, lighter and always a step ahead. It runs beside Red Eye wherever the trail leads.' },
   'the-warlord': { figure: warlord, scene: forest, light: '#a9c46a', w: 96, x: 86.5, y: -6, tw: 126, tx: 56,
     text: 'He leads his band through the frozen forest, and expects everyone in his path to kneel.' },
@@ -31,7 +31,7 @@ const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({
   <h2 id="cast" class="wrap">Drawn to the light</h2>
   <ul>
     {cast.map((c) => (
-      <li class:list={['card', { left: c.x < 50}]} style={`--light:${c.light};--w:${c.w}%;--x:${c.x}%;--y:${c.y}%;--tw:${c.tw}%;--tx:${c.tx}%`}>
+      <li class:list={['card', { left: c.x < 50}]} style={`--light:${c.light};--w:${c.w}%;--x:${c.x}%;--y:${c.y}%;--tw:${c.tw}%;--tx:${c.tx}%;--ty:${c.ty ?? 0}%`}>
         <div class="scene rim"><Still src={c.scene} sizes="(max-width: 700px) 100vw, 50vw" /></div>
         <div class="cut"><div><Image class="figure" src={c.figure} alt="" widths={[480, 800, 1150]} sizes="(max-width: 700px) 110vw, (max-width: 1200px) 55vw, min(42vw, 600px)" quality={88} /></div></div>
         <div class="who">
@@ -83,14 +83,14 @@ const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({
     .cut { clip-path: inset(0 var(--o)); }
     .cut > div::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(#07030400, #070304d9 52%, #070304f5); }
     .cut :global(.figure) { top: max(var(--y), -6%, -38px); width: var(--tw); }
-    .left .cut :global(.figure) { top: 0; }
+    .left .cut :global(.figure) { top: max(var(--ty), -36px); }
     .who, .left .who { inset: auto var(--pad) var(--pad); width: auto; max-width: 42ch; }
     .role { margin-bottom: .5rem; }
   }
   /* Phones: one card at a time, swiped. The card in the middle is lit, its neighbours wait in the dark. */
   @media (max-width: 700px) {
     h2 { margin-bottom: 0; }
-    ul { display: flex; gap: 0; margin: 0; padding: 2.6rem var(--gutter) 0; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+    ul { display: flex; gap: 16px; margin: 0; padding: 2.6rem var(--gutter) 0; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
     ul::-webkit-scrollbar { display: none; }
     .card { flex: none; width: 100%; aspect-ratio: 5 / 7; scroll-snap-align: center; scroll-snap-stop: always; }
     .cut { --o: 40px; overflow: clip; } /* or the hidden legs would add empty space to scroll into */

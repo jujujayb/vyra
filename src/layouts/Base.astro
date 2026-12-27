@@ -37,7 +37,9 @@ const here = Astro.url.pathname;
     <a class="skip" href="#main">Skip to content</a>
     <nav class="nav" aria-label="Main">
       <a class="home" href={url('/')} aria-label="VYRA home"><Wordmark /></a>
-      <button class="menu" popovertarget="menu">Menu</button>
+      <button class="menu" popovertarget="menu" aria-label="Menu">
+        <svg viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><path d="M1 2h24M11 10h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+      </button>
       <div id="menu" popover>
         {nav.map(([path, label]) => <a href={url(path)} aria-current={here.startsWith(url(path)) ? 'page' : undefined}>{label}</a>)}
         <button class="menu" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><Cross /></button>

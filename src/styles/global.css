@@ -50,7 +50,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 1.1rem; min-height: 56px; padding: .8rem 1.7rem; color: #fff; font-weight: 500; border: 0; border-radius: 999px; transition: color .45s var(--ease); }
 .btn::before { content: ''; position: absolute; z-index: -1; inset: 0; background: #fff; transform: scaleX(0); transform-origin: right; transition: transform .6s var(--ease); }
 .btn::after { content: ''; width: 18px; height: 12px; background: currentColor; clip-path: polygon(0 45%, 82% 45%, 60% 8%, 68% 0, 100% 50%, 68% 100%, 60% 92%, 82% 55%, 0 55%); transition: transform .6s var(--ease); }
-.btn.play { flex-direction: row-reverse; }
+.btn.play { flex-direction: row-reverse; color: var(--black); }
+.btn.play::before { transform: none; }
+.btn.play:hover::after { transform: scale(1.25); }
 .btn.play::after { width: 11px; height: 13px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .btn:hover, .btn:focus-visible { color: var(--black); }
 .btn:hover::before, .btn:focus-visible::before { transform: scaleX(1); transform-origin: left; }

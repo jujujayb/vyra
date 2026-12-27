@@ -24,7 +24,7 @@ const units = ['Days', 'Hours', 'Minutes', 'Seconds'];
       [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60]
         .forEach((n, i) => { cells[i].textContent = String(n).padStart(2, '0'); });
       if (left) return void setTimeout(tick, 1000 - (Date.now() % 1000));
-      box.querySelector('[data-label]')!.textContent = 'The film is here';
+      box.querySelector<HTMLElement>('[data-label]')!.hidden = true;
       box.querySelector<HTMLElement>('.units')!.hidden = true;
       box.querySelector<HTMLElement>('[data-watch]')!.hidden = false;
     };
