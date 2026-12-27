@@ -124,9 +124,12 @@ a:hover .frame .still { scale: 1.05; }
 
 .foot { padding-block: 0 1.6rem; }
 .foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-.foot a { flex: none; margin-left: -4px; } /* the image keeps a margin for its glow */
+.foot .wrap > a { flex: none; margin-left: -4px; } /* the image keeps a margin for its glow */
 .foot img { width: 56px; height: auto; }
-.foot p { color: var(--steel); font-size: .95rem; }
+.foot .wrap > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 2rem; font-size: .95rem; }
+.foot p { color: var(--steel); font-size: inherit; }
+.foot .who { padding-block: .7rem; text-decoration: underline #ffffff59 1px; text-underline-offset: .3em; transition: text-decoration-color .3s; }
+.foot .who:hover { text-decoration-color: var(--beam); }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
