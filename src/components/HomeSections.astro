@@ -22,7 +22,7 @@ const [[world], [film], archives] = await Promise.all([list('worlds'), list('sto
     <div class="wrap">
       <h2>{world.data.title}</h2>
       <p class="lead">{world.data.summary}</p>
-      <a class="text-link" href={href(world)}>Explore this world</a>
+      <a class="link" href={href(world)}>Explore this world</a>
     </div>
   </section>
 
@@ -33,7 +33,7 @@ const [[world], [film], archives] = await Promise.all([list('worlds'), list('sto
         <li><a href={href(a)}><strong>{a.data.title}</strong><span>{a.data.summary}</span></a></li>
       ))}
     </ul>
-    <a class="text-link" href={url('/archives')}>Open the archives</a>
+    <a class="link" href={url('/archives')}>Open the archives</a>
   </section>
 
 <style>

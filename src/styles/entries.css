@@ -1,0 +1,30 @@
+/* Only the parked pages (src/pages/_*) import this, so the live site does not load it. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem clamp(2rem, 8vw, 8rem); padding-block: clamp(3rem, 8vw, 7rem); }
+.prose { font-size: clamp(1.15rem, 1.5vw, 1.4rem); line-height: 1.6; }
+.prose p + p { margin-top: 1.2em; }
+.facts { display: grid; gap: 1.4rem; align-content: start; }
+.facts dt { color: var(--steel); font-size: .95rem; }
+.facts dd { margin: 0; font-size: 1.1rem; line-height: 1.5; }
+.facts dd a { border-bottom: 1px solid var(--steel); }
+.facts dd a:hover { border-color: var(--beam); }
+a:hover .frame .still { scale: 1.05; }
+.links { padding-block: clamp(3rem, 7vw, 6rem); }
+.links h2 { margin-bottom: 2.5rem; }
+.group { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.5rem; padding-block: 1.8rem; border-top: 1px solid var(--line); }
+.group h3 { color: var(--steel); font: 1.05rem/1.4 'Hanken Grotesk Variable', sans-serif; }
+.group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1.4rem; }
+.group .frame { aspect-ratio: 16 / 10; margin-bottom: .6rem; }
+@media (max-width: 900px) { .body, .group { grid-template-columns: minmax(0, 1fr); } }
+
+.filters { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; padding-block: 2rem; }
+.filters button { min-height: 44px; padding: 0; color: var(--steel); border-bottom: 1px solid transparent; transition: color .3s; }
+.filters button:hover { color: var(--silver); }
+.filters button[aria-pressed='true'] { color: #fff; border-color: var(--beam); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .drift .still { animation: drift linear both; animation-timeline: view(); }
+    @keyframes drift { from { transform: scale(1.14) translateY(-4%); } to { transform: scale(1.14) translateY(4%); } }
+  }
+}
+.facts dt, .group h3 { font-weight: 400; }

@@ -26,20 +26,20 @@ const gives = [
   <header class="hero short rim">
     <div class="bg"><Still src={valley} eager /></div>
     <div class="wrap">
-      <h1 class="title">Bringing our worlds together, one film at a time</h1>
+      <h1>Bringing our worlds together, one film at a time</h1>
     </div>
   </header>
 
-  <section class="wrap story" aria-labelledby="story">
+  <section class="wrap split story" aria-labelledby="story">
     <div class="letter">
-      <h2 id="story">I came for <a href="https://x.com/RTFKT" target="_blank" rel="noopener">CloneX</a>. I stayed for the people.</h2>
+      <h2 id="story">I came for <a class="link" href="https://x.com/RTFKT" target="_blank" rel="noopener">CloneX</a>. I stayed for the people.</h2>
       <p>I was there the day it launched, and I found friends. Soon I was making things for every community I could, just to keep us all going. Different collections, different worlds, and still it felt like one big family.</p>
       <p>When RTFKT shut down, it hurt. Maybe you felt it too. 2026 was a hard year for me. I got scammed multiple times, and I had to step back to find my focus again.</p>
       <p>So I'm building VYRA, the place I always hoped we'd have: one world where characters from every collection can meet, fight side by side and share the same story. 3D and design have always been my thing, and with what AI makes possible today, we can really make it.</p>
     </div>
     <div class="photos" role="group" aria-label="Images from the film">
       <div class="frame rim">
-        <ul>{photos.map(([src, alt, focus]) => <li><Still src={src} alt={alt} focus={focus} sizes="(max-width: 820px) 130vw, 1000px" /></li>)}</ul>
+        <ul class="slides">{photos.map(([src, alt, focus]) => <li><Still src={src} alt={alt} focus={focus} sizes="(max-width: 900px) 130vw, 1000px" /></li>)}</ul>
       </div>
       <div class="marks">{photos.map((_, i) => <button type="button" aria-label={`Show image ${i + 1} of ${photos.length}`} aria-current={i === 0 ? 'true' : 'false'} />)}</div>
     </div>
@@ -48,12 +48,12 @@ const gives = [
 
   <section class="wrap gives" aria-labelledby="gives">
     <h2 id="gives">What your support changes</h2>
-    <dl>{gives.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    <dl class="rows">{gives.map(([t, d]) => <div class="split"><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
   </section>
 
   <section class="give rim" id="support" aria-labelledby="give">
-    <div class="light"><Still src={beam} focus="48.8% 50%" sizes="(max-width: 820px) 100vw, 900px" /></div>
-    <Image class="emblem" src={emblem} alt="" widths={[360, 720]} sizes="(max-width: 820px) 150px, 260px" />
+    <div class="light"><Still src={beam} focus="48.8% 50%" sizes="(max-width: 900px) 100vw, 900px" /></div>
+    <Image class="emblem" src={emblem} alt="" widths={[360, 720]} sizes="(max-width: 900px) 150px, 260px" />
     <div class="words">
     <h2 id="give">Support VYRA</h2>
     <p class="lead">Give what you want, ideally in ETH or USDC. Every amount helps make the next film.</p>
@@ -87,13 +87,11 @@ const gives = [
 </script>
 <style>
   .photos .frame { aspect-ratio: 1; border-radius: var(--round); }
-  .photos ul { display: flex; height: 100%; margin: 0; padding: 0; list-style: none; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
+  .photos ul { height: 100%; cursor: grab; }
   .photos ul:active { cursor: grabbing; }
-  .photos ul::-webkit-scrollbar { display: none; }
-  .photos li { flex: none; width: 100%; height: 100%; overflow: clip; scroll-snap-align: center; scroll-snap-stop: always; }
+  .photos li { height: 100%; overflow: clip; }
   .photos .marks { margin-bottom: -20px; }
   @media (prefers-reduced-motion: no-preference) {
-    .photos ul { scroll-behavior: smooth; }
     @supports (animation-timeline: view()) {
       .photos li { view-timeline: --photo inline; }
       .photos :global(.still) { animation: glide linear both; animation-timeline: --photo; }
@@ -101,45 +99,34 @@ const gives = [
   }
   /* The picture moves slower than its frame. */
   @keyframes glide { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
-  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 7vw, 7rem); align-items: center; padding-block: var(--gap); }
-  .story h2 { margin-bottom: 1.8rem; font-size: clamp(1.7rem, 3.4vw, 2.75rem); text-wrap: balance; }
-  .story h2 a { text-decoration: underline #ffffff59 1px; text-underline-offset: .16em; transition: text-decoration-color .3s; }
-  .story h2 a:hover { text-decoration-color: var(--beam); }
-  .story p { color: #bfb5b7; font-size: 1.15rem; line-height: 1.6; }
+  .story { row-gap: 2.5rem; padding-block: var(--gap); }
+  .story h2 { margin-bottom: var(--space); font-size: var(--title-l); }
+  .story .link { padding: 0; line-height: inherit; }
+  .story p { color: var(--steel); line-height: 1.6; }
   .story p + p { margin-top: 1.3em; }
-  .story .call { grid-column: 1 / -1; margin-block: clamp(1.5rem, 4vw, 3.5rem); color: var(--steel); font-size: clamp(1.6rem, 3.2vw, 2.6rem); line-height: 1.3; text-align: center; text-wrap: balance; }
+  .story .call { grid-column: 1 / -1; margin-block: clamp(1.5rem, 4vw, 3.5rem); font-size: var(--title-l); line-height: 1.3; text-align: center; text-wrap: balance; }
   .story .call span { display: block; color: #fff; }
-  .gives h2 { margin-bottom: 1.8rem; }
-  dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem clamp(2rem, 7vw, 7rem); align-items: center; padding-block: 1.8rem; }
-  dl > div:first-child { padding-top: 0; }
-  dl > div + div { border-top: 1px solid #ffffff1c; }
-  dt { font: 1.15rem/1.4 var(--display); }
-  dd { margin: 0; color: var(--steel); font-size: 1.15rem; max-width: 46ch; }
-  .give { --edge: var(--beam); display: grid; align-items: center; min-height: 330px; margin: var(--gap) var(--side); padding: var(--pad); border-radius: var(--round); isolation: isolate; }
+  .give { --edge: var(--beam); --g1: 71.3%; --g2: 90%; --g3: 78%; --g4: 38%; display: grid; align-items: center; min-height: 330px; margin: var(--gap) var(--side); padding: var(--pad); border-radius: var(--round); isolation: isolate; }
   /* The beam is 48.8% across its image: focus keeps it there at any crop, and the emblem is centred on it. */
   .light { position: absolute; z-index: -1; inset: 0; border-radius: inherit; overflow: clip; }
   .light :global(.still) { margin-left: 44%; width: 56%; filter: brightness(.6); mask: linear-gradient(90deg, transparent, #000 45%); }
   .give :global(.emblem) { position: absolute; left: calc(44% + 56% * .488); top: 50%; translate: -50% -50%; width: clamp(200px, 20vw, 260px); height: auto; filter: drop-shadow(0 12px 40px #070304b3); }
-  .words { position: relative; max-width: 600px; }
-  .note { max-width: 58ch; }
-  .give .lead { max-width: none; margin-top: 1rem; text-wrap: pretty; }
-  .address { --edge: #a89c9e; display: flex; align-items: center; width: fit-content; max-width: 100%; margin-top: 1.8rem; padding: 0 .4rem 0 1.4rem; border-radius: 999px; background: #ffffff08; }
-  .address input { width: 43ch; min-height: 52px; padding: 0; font: .97rem/1.5 ui-monospace, 'SF Mono', monospace; color: var(--silver); background: none; border: 0; outline: 0; text-overflow: ellipsis; }
+  .words { position: relative; max-width: min(600px, 60%); } /* clear of the emblem */
+  .give .lead { max-width: none; }
+  .address { --edge: var(--steel); display: flex; align-items: center; width: fit-content; max-width: 100%; margin-top: var(--space); padding: 0 .4rem 0 1.4rem; border-radius: var(--pill); }
+  .address input { width: 43ch; min-height: 52px; padding: 0; font: var(--text-s)/1.5 ui-monospace, 'SF Mono', monospace; color: var(--silver); background: none; border: 0; outline: 0; text-overflow: ellipsis; }
   .address:has(input:focus-visible) { outline: 2px solid var(--beam); outline-offset: 4px; }
-  .address button { flex: none; display: flex; align-items: center; gap: .5rem; min-height: 52px; padding-inline: 1.1rem; font-size: 1.05rem; color: var(--steel); border-radius: 999px; transition: color .3s; }
+  .address button { flex: none; display: flex; align-items: center; gap: .5rem; min-height: 52px; padding-inline: .8rem; color: var(--steel); border-radius: var(--pill); transition: color var(--fast); }
   .address button:hover { color: #fff; }
   .address svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-linecap: round; stroke-linejoin: round; }
-  .note { margin-top: 1.2rem; color: var(--steel); font-size: .95rem; }
+  .note { max-width: 58ch; margin-top: 1.2rem; color: var(--steel); font-size: var(--text-s); }
   @media (max-width: 900px) {
-    .give { padding-top: 0; min-height: 0; }
+    .give { --g1: 49%; --g2: 24%; padding-top: 0; min-height: 0; }
     .light :global(.still) { margin-left: -.75%; width: 104%; max-width: none; height: 270px; mask: linear-gradient(#000 45%, transparent); }
     .give :global(.emblem) { position: static; translate: none; justify-self: center; width: 150px; margin-block: 2.2rem 1.8rem; }
     .words { max-width: none; }
-  }
-  @media (max-width: 820px) {
     .photos .frame { aspect-ratio: 4 / 3; }
     .photos li:first-child :global(img) { object-position: 50% !important; } /* wide enough for both beasts */
-    .story, dl > div { grid-template-columns: minmax(0, 1fr); }
     .story .call { text-align: left; }
     .address input { font-size: 16px; }
   }

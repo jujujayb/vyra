@@ -27,7 +27,7 @@ const amounts = ['0', '0.005', '0.01', '0.05'];
         <span class="frame"><Still src={film.image} sizes="480px" /></span>
         <h2 tabindex="-1">This is where your edition appears</h2>
         <p><span data-result></span> This was a preview, so nothing was charged and no edition was created.</p>
-        <button class="text-link" type="button" data-again>Choose another amount</button>
+        <button class="link" type="button" data-again>Choose another amount</button>
       </div>
     </div>
   </div>
@@ -73,19 +73,19 @@ const amounts = ['0', '0.005', '0.01', '0.05'];
   h2 { font-size: 1.3rem; margin-block: 1.4rem .8rem; outline: none; }
   .intro { margin-block: 1rem 2rem; color: var(--steel); }
   label { display: block; }
-  .field { display: flex; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--hairline); transition: border-color .3s; }
+  .field { display: flex; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); transition: border-color .3s; }
   .field:focus-within { border-color: var(--beam); }
   .field span { color: var(--steel); }
   input { flex: 1; width: 100%; padding: .5rem 0; font: 2rem/1.3 var(--display); color: #fff; background: none; border: 0; outline: none; }
   .amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: 1.2rem; }
   .amounts button { min-height: 44px; padding: 0; color: var(--steel); border: 1px solid #ffffff1c; transition: color .3s, border-color .3s; }
   .amounts button:hover { color: #fff; }
-  .amounts button[aria-pressed='true'] { color: #fff; border-color: var(--hairline); }
+  .amounts button[aria-pressed='true'] { color: #fff; border-color: var(--line); }
   .error { min-height: 1.65em; margin-block: .6rem; color: var(--beam); font-size: .95rem; }
   .btn { width: 100%; justify-content: space-between; }
   .note { margin-top: 1.2rem; color: var(--steel); font-size: .95rem; }
   .done .frame { aspect-ratio: 16 / 9; }
   .done p { color: var(--steel); }
-  .done .text-link { margin-top: 1rem; padding-inline: 0; border-bottom: 1px solid var(--steel); }
+  .done .link { margin-top: 1rem; padding-inline: 0; border-bottom: 1px solid var(--steel); }
   @media (max-width: 960px) { .collect { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 6.5rem; } }
 </style>

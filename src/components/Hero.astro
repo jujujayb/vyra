@@ -5,10 +5,10 @@ import type { ImageMetadata } from 'astro';
 interface Props { title: string; lead: string; image: ImageMetadata; focus?: string; loop?: string; short?: boolean; level?: 'h1' | 'h2' }
 const { title, lead, image, focus, loop, short, level: Heading = 'h1' } = Astro.props;
 ---
-<header class:list={['hero', { short }]}>
+<header class:list={['hero', 'rim', { short }]}>
   <div class="bg">{loop ? <Loop src={loop} poster={image} focus={focus} eager /> : <Still src={image} focus={focus} eager />}</div>
   <div class="wrap">
-    <Heading class="title">{title}</Heading>
+    <Heading>{title}</Heading>
     <p class="lead">{lead}</p>
     <slot />
   </div>

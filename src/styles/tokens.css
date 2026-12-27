@@ -1,0 +1,40 @@
+/* VYRA design tokens. Every colour, size, radius and speed of the site starts here. See them live at /design (npm run dev). */
+/* Light caught by the frames. On the landing it follows the footage, see index.astro. */
+@property --edge { syntax: '<color>'; inherits: true; initial-value: #eef3f6; }
+:root {
+  color-scheme: dark;
+  /* Colour */
+  --black: #070304; --midnight: #14070a; --beam: #ff4a48;
+  --silver: #f3ecec; /* main text */
+  --steel: #b7a4a6; /* secondary text */
+  --line: #ffffff1c; --glass: #ffffff12;
+  --shade: color-mix(in srgb, var(--black) 85%, transparent); /* over a picture, under text */
+
+  /* Type: five sizes, whole pixels. rem, so they follow the reader's own text size. */
+  --display: 'Michroma', 'Eurostile Extended', sans-serif; /* page and section titles, countdown */
+  --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --title-l: 2.5rem; --title: 1.75rem; --title-s: 1.375rem; --text: 1.0625rem; --text-s: .9375rem; /* 40 28 22 17 15 */
+
+  /* Space */
+  --frame: 12px; /* between frames */
+  --space: 32px; /* between blocks, and from a frame to anything inside it */
+  --gap: 64px; /* between sections */
+  --top: 28px; /* above the opening */
+
+  /* Shape and motion */
+  --round: 44px; --round-s: 24px; --pill: 999px;
+  --ease: cubic-bezier(.2, .7, .1, 1); --fast: .3s; --slow: .6s;
+
+  /* Computed from the above. --side centres every frame. */
+  --max: 1280px; --side: max(var(--frame), (100% - var(--max)) / 2);
+  --pad: max(var(--space), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --gutter: calc(var(--frame) + var(--pad));
+  --bar: calc(var(--top) + var(--pad) - 19px); /* top of the menu */
+}
+/* Breakpoints, the same three everywhere: 1200px (cards, sizes), 900px (menu and columns), 700px (phones, sizes). */
+@media (max-width: 1200px) {
+  :root { --title-l: 2rem; --title: 1.5rem; --title-s: 1.25rem; --gap: 48px; --top: 20px; --round: 36px; --round-s: 20px; } /* 32 24 20 */
+}
+@media (max-width: 700px) {
+  :root { --title-l: 1.75rem; --title: 1.375rem; --title-s: 1.125rem; --frame: 8px; --space: 20px; --gap: 40px; --top: 14px; --round: 28px; --round-s: 16px; } /* 28 22 18 */
+}

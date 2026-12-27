@@ -29,7 +29,7 @@ const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({
 ---
 <section class="cast" id="characters" aria-labelledby="cast">
   <h2 id="cast" class="wrap">Drawn to the light</h2>
-  <ul>
+  <ul class="slides">
     {cast.map((c) => (
       <li class:list={['card', { left: c.x < 50}]} style={`--light:${c.light};--w:${c.w}%;--x:${c.x}%;--y:${c.y}%;--tw:${c.tw}%;--tx:${c.tx}%;--ty:${c.ty ?? 0}%`}>
         <div class="scene rim"><Still src={c.scene} sizes="(max-width: 700px) 100vw, 50vw" /></div>
@@ -50,29 +50,27 @@ const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({
 </script>
 <style>
   .cast { padding-top: var(--gap); overflow-x: clip; }
-  h2 { margin-bottom: 1.8rem; }
-  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 3rem) var(--frame); margin-inline: var(--side); }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 3rem) var(--frame); margin-inline: var(--side); overflow: visible; }
   .card { position: relative; aspect-ratio: 16 / 10; }
-  .scene { --edge: var(--light); position: absolute; inset: 0; overflow: hidden; border-radius: var(--round-c); isolation: isolate; }
-  .scene :global(.still) { filter: blur(6px) brightness(.2); scale: 1.1; transition: filter .7s; }
-  .scene::before { content: ''; position: absolute; z-index: 1; inset: 0; background: radial-gradient(45% 75% at var(--x) 50%, color-mix(in srgb, var(--light) 34%, transparent), transparent); opacity: .35; transition: opacity .7s; }
+  .scene { --edge: var(--light); position: absolute; inset: 0; overflow: hidden; border-radius: var(--round-s); isolation: isolate; }
+  .scene :global(.still) { filter: blur(6px) brightness(.2); scale: 1.1; transition: filter var(--slow); }
+  .scene::before { content: ''; position: absolute; z-index: 1; inset: 0; background: radial-gradient(45% 75% at var(--x) 50%, color-mix(in srgb, var(--light) 34%, transparent), transparent); opacity: .35; transition: opacity var(--slow); }
   /* Open above, but the bottom follows the card's rounded corners. */
-  .cut { --o: 100px; --r: var(--round-c); position: absolute; inset: calc(var(--o) * -1) calc(var(--o) * -1) 0; pointer-events: none;
+  .cut { --o: 100px; --r: var(--round-s); position: absolute; inset: calc(var(--o) * -1) calc(var(--o) * -1) 0; pointer-events: none;
     mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--r) + 2px),
       linear-gradient(#000 0 0) 50% 100% / calc(100% - 2 * (var(--o) + var(--r)) + 4px) var(--r),
       radial-gradient(circle at 100% 0, #000 calc(var(--r) - .5px), transparent var(--r)) var(--o) 100% / var(--r) var(--r),
       radial-gradient(circle at 0 0, #000 calc(var(--r) - .5px), transparent var(--r)) calc(100% - var(--o)) 100% / var(--r) var(--r);
     mask-repeat: no-repeat; }
   .cut > div { position: absolute; inset: var(--o) var(--o) 0; }
-  .cut :global(.figure) { position: absolute; top: var(--y); left: var(--x); width: var(--w); max-width: none; height: auto; translate: -50%; transform-origin: 100% 50%; filter: drop-shadow(0 14px 22px #07030480); transition: scale .8s var(--ease); }
+  .cut :global(.figure) { position: absolute; top: var(--y); left: var(--x); width: var(--w); max-width: none; height: auto; translate: -50%; transform-origin: 100% 50%; filter: drop-shadow(0 14px 22px #07030480); transition: scale var(--slow) var(--ease); }
   .left :global(.figure) { transform-origin: 0 50%; }
   .who { position: absolute; z-index: 1; bottom: var(--pad); left: var(--pad); width: 36%; }
   .left .who { left: auto; right: var(--pad); }
   /* Close-up: the card's edge crops the back of the body. */
   @media (min-width: 1201px) { .cut { clip-path: inset(0 var(--o) 0 0); } .left .cut { clip-path: inset(0 0 0 var(--o)); } }
-  h3 { font-size: clamp(1.2rem, 1.75vw, 1.7rem); }
   .role { margin: .15rem 0 .9rem; color: var(--light); }
-  .who p:not(.role) { color: #bfb5b7; line-height: 1.42; }
+  .who p:not(.role) { color: var(--steel); line-height: 1.42; }
   .card:hover :global(.figure) { scale: 1.012; }
   .card:hover .scene::before { opacity: .6; }
   .card:hover :global(.still) { filter: blur(6px) brightness(.28); }
@@ -81,7 +79,7 @@ const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({
   @media (max-width: 1200px) {
     .card { aspect-ratio: 4 / 5; --x: var(--tx) !important; }
     .cut { clip-path: inset(0 var(--o)); }
-    .cut > div::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(#07030400, #070304d9 52%, #070304f5); }
+    .cut > div::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, var(--shade) 52%, var(--black)); }
     .cut :global(.figure) { top: max(var(--y), -6%, -38px); width: var(--tw); }
     .left .cut :global(.figure) { top: max(var(--ty), -36px); }
     .who, .left .who { inset: auto var(--pad) var(--pad); width: auto; max-width: 42ch; }
@@ -90,13 +88,11 @@ const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({
   /* Phones: one card at a time, swiped. The card in the middle is lit, its neighbours wait in the dark. */
   @media (max-width: 700px) {
     h2 { margin-bottom: 0; }
-    ul { display: flex; gap: 16px; margin: 0; padding: 2.6rem var(--gutter) 0; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-    ul::-webkit-scrollbar { display: none; }
-    .card { flex: none; width: 100%; aspect-ratio: 5 / 7; scroll-snap-align: center; scroll-snap-stop: always; }
+    ul { display: flex; gap: 16px; margin: 0; padding: 2.6rem var(--gutter) 0; overflow: auto hidden; }
+    .card { aspect-ratio: 5 / 7; }
     .cut { --o: 40px; overflow: clip; } /* or the hidden legs would add empty space to scroll into */
     .marks { display: flex; }
     @media (prefers-reduced-motion: no-preference) {
-      ul { scroll-behavior: smooth; }
       @supports (animation-timeline: view()) {
         .card { view-timeline: --card inline; animation: pass linear both; animation-timeline: --card; }
         .cut :global(.figure) { animation: glide linear both; animation-timeline: --card; }
