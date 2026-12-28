@@ -72,7 +72,7 @@ li:nth-child(4n) > .rim { --g1: 88%; --g2: 37%; --g3: 47%; --g4: 86%; }
 .btn.play:is(:hover, :focus-visible)::before { scale: 0 1; transform-origin: right; }
 .btn.play::after { content: ''; width: 11px; height: 13px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 /* A grey line, and a red one that comes in from the left and leaves by the right. */
-.link { position: relative; padding-block: var(--tight); background: linear-gradient(var(--beam) 0 0) 100% 100% / 0 1px, linear-gradient(var(--steel) 0 0) 0 100% / 100% 1px; background-repeat: no-repeat; transition: background-size var(--slow) var(--ease); }
+.link { position: relative; background: linear-gradient(var(--beam) 0 0) 100% 100% / 0 1px, linear-gradient(var(--steel) 0 0) 0 100% / 100% 1px; background-repeat: no-repeat; transition: background-size var(--slow) var(--ease); }
 .link::after { content: ''; position: absolute; inset: calc(-1 * var(--frame)) 0; } /* easier to hit */
 .link:is(:hover, :focus-visible) { background-position: 0 100%; background-size: 100% 1px; }
 
