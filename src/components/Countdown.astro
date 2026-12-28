@@ -1,39 +1,37 @@
 ---
-import { shownPremiere as date } from '../lib/premiere';
+import { premiere as date } from '../lib/premiere';
 import Film from './Film.astro';
+// With `page`, the release shows a link to the film's page. Without it, this is that page: the film plays here.
+interface Props { page?: string }
+const { page } = Astro.props;
+const text = 'Next film arrives in';
+const out = Date.parse(date) <= Date.now(); // built after the release: no countdown at all
 const units = ['Days', 'Hours', 'Minutes', 'Seconds'];
 ---
 <div class="premiere" data-premiere={date}>
-  {date ? (
-    <>
-      <p data-label>The film arrives in</p>
-      <div class="units" role="timer" aria-live="off">{units.map((u) => <span><b data-unit>00</b>{u}</span>)}</div>
-      <Film />
-    </>
-  ) : <><p>The film is coming</p><p class="when">Release date to be announced.</p></>}
+  {page && <p data-label hidden={out}>{text}</p>}
+  <div class="units" hidden={out} role="timer" aria-label={text} aria-live="off">{units.map((u) => <span><b data-unit>00</b>{u}</span>)}</div>
+  {page ? <a class="btn play" href={page} data-watch hidden={!out}>Watch the film</a> : <Film out={out} />}
 </div>
 <script>
-  const box = document.querySelector<HTMLElement>('[data-premiere]');
-  if (box) {
-    let target = Date.parse(box.dataset.premiere!);
-    // Local preview only: open /?release to see the release a few seconds later.
-    if (import.meta.env.DEV && new URLSearchParams(location.search).has('release')) target = Date.now() + 9000;
-    const cells = [...box.querySelectorAll<HTMLElement>('[data-unit]')];
-    const tick = () => {
-      const left = Math.max(0, Math.ceil((target - Date.now()) / 1000));
-      [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60]
-        .forEach((n, i) => { cells[i].textContent = String(n).padStart(2, '0'); });
-      if (left) return void setTimeout(tick, 1000 - (Date.now() % 1000));
-      box.querySelector<HTMLElement>('[data-label]')!.hidden = true;
-      box.querySelector<HTMLElement>('.units')!.hidden = true;
-      box.querySelector<HTMLElement>('[data-watch]')!.hidden = false;
-    };
-    tick();
-  }
+  const box = document.querySelector<HTMLElement>('[data-premiere]')!;
+  let target = Date.parse(box.dataset.premiere!);
+  // Local preview only: open /?release to see the release a few seconds later.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('release')) target = Date.now() + 9000;
+  const cells = [...box.querySelectorAll<HTMLElement>('[data-unit]')];
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+    [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60]
+      .forEach((n, i) => { cells[i].textContent = String(n).padStart(2, '0'); });
+    if (left) return void setTimeout(tick, 1000 - (Date.now() % 1000));
+    box.querySelector<HTMLElement>('[data-label]')?.toggleAttribute('hidden', true);
+    box.querySelector<HTMLElement>('.units')!.hidden = true;
+    box.querySelector<HTMLElement>('[data-watch]')!.hidden = false;
+  };
+  tick();
 </script>
 <style>
-  .units { display: grid; grid-template-columns: repeat(4, auto); gap: clamp(12px, 4vw, var(--space)); margin-top: .5rem; }
+  .units { display: grid; grid-template-columns: repeat(4, auto); gap: var(--space); }
   .units span { display: grid; color: var(--steel); font-size: var(--text-s); }
-  b { min-width: 2em; font: 400 var(--title-l)/1.25 var(--display); color: #fff; }
-  .when { color: var(--steel); font-size: var(--text-s); }
+  b { min-width: 1.9em; font: 400 var(--title-l)/var(--lines-title) var(--display); color: var(--white); }
 </style>

@@ -1,24 +1,23 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Loop from '../components/Loop.astro';
+import Hero from '../components/Hero.astro';
 import Countdown from '../components/Countdown.astro';
-import Cast from '../components/Cast.astro';
-import Stills from '../components/Stills.astro';
+import Lore from '../components/Lore.astro';
+import Story from '../components/Story.astro';
+import Support from '../components/Support.astro';
+import { url } from '../lib/url';
 import emblem from '../assets/brand/emblem.webp';
 import beam from '../assets/stills/beam.webp';
 ---
-<Base description="Enter VYRA, a cinematic multiverse of worlds, characters, creatures and stories.">
-  <header class="hero rim">
-    <div class="bg"><Loop src="/media/loop-fall.mp4" poster={beam} focus="49% 50%" eager /></div>
+<Base description="VYRA brings the worlds of different NFT communities together in one legend, film after film.">
+  <Hero title="Every community has a world." lead="VYRA is an animated saga where characters from different NFT collections live in the same story." image={beam} loop="/media/loop-fall.mp4" focus="49% 50%">
     <Image class="emblem" src={emblem} alt="" width={480} loading="eager" />
-    <div class="wrap">
-      <h1>A red light falls on a frozen world. It is only the first of many.</h1>
-      <div class="release"><Countdown /></div>
-    </div>
-  </header>
-  <Cast />
-  <Stills />
+    <Countdown page={url('/episodes/1')} />
+  </Hero>
+  <Lore />
+  <Story />
+  <Support />
 </Base>
 <script>
   // The rim of the glass takes the colour of the footage: icy over the valley, red when the beam falls.
@@ -51,20 +50,15 @@ import beam from '../assets/stills/beam.webp';
   light();
   setInterval(light, 200);
 </script>
-
-
-<style>
-  h1 { max-width: 14em; } /* leaves room for the countdown beside it */
-  .hero :global(.emblem) { position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: clamp(150px, 26vh, 240px); height: auto; pointer-events: none; opacity: 0; }
+<style is:global>
   .hero { transition: --edge var(--fast) linear; }
-  .hero .wrap { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space) 3rem; }
-
-  @media (max-width: 900px) { .hero :global(.emblem) { top: 32%; } } /* clear of the text */
+  .hero .emblem { position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: clamp(150px, 26vh, 240px); height: auto; pointer-events: none; opacity: 0; }
+  @media (max-width: 900px) { .hero .emblem { top: 32%; } } /* clear of the text */
 
   /* The emblem holds in the dark frame, then gives way to the valley. Menu, text and countdown are there from the start. */
   @media (prefers-reduced-motion: no-preference) {
     .hero .bg { animation: show 1.6s 1.5s both; }
-    .hero :global(.emblem) { animation: emblem 2.9s both var(--ease); }
+    .hero .emblem { animation: emblem 2.9s both var(--ease); }
   }
   @keyframes show { from { opacity: 0; } }
   @keyframes emblem { 0% { opacity: 0; scale: .92; } 30%, 60% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.18; } }

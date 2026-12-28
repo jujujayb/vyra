@@ -3,17 +3,21 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Cast from '../components/Cast.astro';
-import Stills from '../components/Stills.astro';
 import Cross from '../components/Cross.astro';
 import Wordmark from '../components/Wordmark.astro';
+import Still from '../components/Still.astro';
+import beam from '../assets/stills/beam.webp';
 import crater from '../assets/stills/crater.webp';
-const colours = [['black', 'Le fond de tout le site'], ['midnight', 'Fond du menu et des images qui chargent'], ['silver', 'Texte principal'], ['steel', 'Texte secondaire, soulignement des liens'], ['beam', "L'accent, avec parcimonie"], ['line', 'Traits de séparation'], ['shade', 'Ombre sur une image, sous un texte']];
+const colours = [['black', 'Le fond de tout le site'], ['white', 'Titres et texte principal'], ['steel', 'Texte secondaire, soulignement des liens'], ['beam', "L'accent, avec parcimonie"], ['glass', 'Commandes, étiquettes, séparations'], ['shade', 'Ombre sur une image']];
 const titles = [['title-l', 'Titre de bannière'], ['title', 'Titre de section']];
 const texts = [['title-s', 'Nom de personnage, titre de ligne'], ['text', 'Texte courant'], ['text-s', 'Notes et légendes']];
-const spaces = [['frame', 'Entre deux cadres'], ['space', 'Entre deux blocs, et dans un cadre'], ['gap', 'Entre deux sections']];
+const spaces = [['tight', 'Entre un titre et son texte'], ['frame', 'Entre deux cadres'], ['space', 'Entre deux blocs, et dans un cadre'], ['gap', 'Entre deux sections'], ['control', 'Hauteur de tout ce qui se touche']];
 const rounds = [['round', 'Ouverture, bannière'], ['round-s', 'Cartes, images'], ['pill', 'Boutons']];
 const rules = [
+  ['Une variable, jamais une valeur', "Toute couleur, taille ou distance vient de tokens.css. Une nouvelle valeur doit se distinguer clairement de ses voisines."],
   ['Une police pour les titres de section', "Michroma sert aux titres de bannière et de section, et aux chiffres du compte à rebours. Tout le reste, même une grande phrase dans la page, est en Hanken Grotesk."],
+  ['Les titres sont blancs', "Blanc uni, sans dégradé, de la bannière au nom d'un personnage. La phrase juste en dessous est en gris, pour laisser le titre passer devant."],
+  ['Une seule marge entre les sections', "Toujours --gap, posée une fois dans global.css. Une section n'ajoute jamais la sienne."],
   ['Une seule lumière', "Un cadre s'éclaire par endroits, jamais tout autour. L'éclat le plus fort va là où se trouve le rayon."],
   ['Le verre pour les commandes', "Seuls les boutons et les champs sont en verre. Jamais de verre dans du verre."],
   ['Le bas se fond dans le noir', "Sous un texte posé sur une image, l'image s'éteint jusqu'au fond de la page."],
@@ -29,15 +33,15 @@ const rules = [
     </section>
     <section class="wrap">
       <h2>Couleurs</h2>
-      <ul class="grid">{colours.map(([t, d]) => <li><i class="swatch" style={`background:var(--${t})`} /><code>--{t}</code><p>{d}</p></li>)}</ul>
+      <ul class="grid">{colours.map(([t, d]) => <li><i class="swatch" style={`background:var(--${t})`}>{t === 'shade' && <Still src={beam} sizes="290px" />}</i><code>--{t}</code><p>{d}</p></li>)}</ul>
     </section>
     <section class="wrap">
       <h2>Textes</h2>
       {titles.map(([t, d]) => <div class="row"><p class="sample display" style={`font-size:var(--${t})`}>{d}</p><code data-size>--{t}</code></div>)}
-      {texts.map(([t, d]) => <div class="row"><p class="sample" style={`font-size:var(--${t});font-weight:${t === 'title-s' ? 500 : 400}`}>{d}</p><code data-size>--{t}</code></div>)}
+      {texts.map(([t, d]) => <div class="row"><p class="sample" style={`font-size:var(--${t});${t === 'title-s' ? 'font-weight:500' : ''}`}>{d}</p><code data-size>--{t}</code></div>)}
     </section>
     <section class="wrap">
-      <h2>Espaces</h2>
+      <h2>Espaces et hauteurs</h2>
       {spaces.map(([t, d]) => <div class="row"><p>{d}</p><i class="bar" style={`width:var(--${t})`} /><code data-width>--{t}</code></div>)}
     </section>
     <section class="wrap">
@@ -51,7 +55,6 @@ const rules = [
     </section>
   </div>
   <Cast />
-  <Stills />
 </Base>
 <script>
   // Write the real size next to each name, again whenever the window changes.
@@ -65,19 +68,21 @@ const rules = [
   addEventListener('resize', measure);
 </script>
 <style>
-  section { padding-top: var(--gap); }
-  code { color: var(--steel); font: var(--text-s)/1.5 ui-monospace, 'SF Mono', monospace; white-space: pre-wrap; }
-  .row { padding-block: 1.1rem; }
-  .row + .row { border-top: 1px solid var(--line); }
+  section + section { margin-top: var(--gap); }
+  h2 + .row { padding-top: 0; }
+  .row:last-child { padding-bottom: 0; }
+  code { color: var(--steel); font: var(--text-s)/var(--lines) ui-monospace, 'SF Mono', monospace; white-space: pre-wrap; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--frame) var(--space); padding-block: var(--frame); }
+  .row + .row { border-top: 1px solid var(--glass); }
   li p, .hint { color: var(--steel); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--space); }
-  .swatch, .shape { display: block; height: 110px; margin-bottom: .8rem; }
-  .swatch { border: 1px solid var(--line); border-radius: var(--round-s); }
-  .shape { --edge: var(--beam); background: var(--midnight); }
-  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem var(--space); }
-  .sample { line-height: 1.3; }
+  .swatch, .shape { display: block; height: 110px; margin-bottom: var(--frame); }
+  .swatch { overflow: hidden; border: 1px solid var(--glass); border-radius: var(--round-s); }
+  .swatch :global(.still) { mask: linear-gradient(90deg, #000 50%, #00000026 50%); } /* bare, then under the shade */
+  .shape { --edge: var(--beam); background: var(--glass); }
+  .sample { line-height: var(--lines-title); }
   .display { font-family: var(--display); }
-  .bar { flex: none; height: 14px; margin-left: auto; border-radius: var(--pill); background: var(--beam); }
+  .bar { flex: none; height: var(--frame); margin-left: auto; border-radius: var(--pill); background: var(--beam); }
   .row:has(.bar) code { width: 11em; text-align: right; }
   .controls { justify-content: flex-start; }
   .logo { width: 100px; }

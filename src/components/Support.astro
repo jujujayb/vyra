@@ -1,0 +1,69 @@
+---
+// What a contribution changes, then the banner with the wallet address.
+import { Image } from 'astro:assets';
+import Still from './Still.astro';
+import beam from '../assets/stills/beam.webp';
+import emblem from '../assets/brand/emblem.webp';
+const address = '0x15f0f7826a409a2b87f90d81ae7a1447ce6568a2'; // receives the contributions
+const gives = [
+  ['A saga that never sleeps', 'Every contribution goes into the next images, scenes and films, so the legend grows faster.'],
+  ['A voice in what comes next', 'Supporters help choose the road ahead: which world opens next, and who we follow into it.'],
+  ['Your NFT in the legend', 'Own a character? Put it forward. Supporters have a say in who joins the ranks of VYRA.'],
+];
+---
+<section class="wrap gives" aria-labelledby="gives">
+  <h2 id="gives">What your support awakens</h2>
+  <dl class="rows">{gives.map(([t, d]) => <div class="split"><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+</section>
+
+<section class="give rim" id="support" aria-labelledby="give">
+  <div class="light"><Still src={beam} focus="48.8% 50%" sizes="(max-width: 900px) 100vw, 900px" /></div>
+  <Image class="emblem" src={emblem} alt="" widths={[360, 720]} sizes="(max-width: 900px) 150px, 240px" />
+  <div class="words">
+  <h2 id="give">Support VYRA</h2>
+  <p class="lead">Give what you want, ideally in ETH or USDC. It’s a gift to help make the next film, not an investment.</p>
+  <div class="address pane">
+    <input value={address} readonly aria-label="VYRA wallet address" spellcheck="false" />
+    <button type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 6h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3.5 12A1.5 1.5 0 0 1 2 10.5V4a2 2 0 0 1 2-2h6.5A1.5 1.5 0 0 1 12 3.5" /></svg><span aria-live="polite">Copy</span></button>
+  </div>
+  </div>
+</section>
+<script>
+  const field = document.querySelector<HTMLInputElement>('.address input')!;
+  const button = document.querySelector<HTMLButtonElement>('.address button')!;
+  const label = button.querySelector('span')!;
+  let timer = 0;
+  field.addEventListener('focus', () => field.select());
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      label.textContent = 'Copied';
+    } catch {
+      field.focus();
+      label.textContent = 'Selected, now copy';
+    }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (label.textContent = 'Copy'), 2500);
+  });
+</script>
+<style>
+  .give { --edge: var(--beam); --g1: 71.3%; --g2: 90%; --g3: 78%; --g4: 38%; display: grid; align-items: center; min-height: 330px; margin-inline: var(--side); padding: var(--pad); border-radius: var(--round); isolation: isolate; }
+  /* The beam is 48.8% across its image: focus keeps it there at any crop, and the emblem is centred on it. */
+  .light { position: absolute; z-index: -1; inset: 0; border-radius: inherit; overflow: clip; }
+  .light :global(.still) { margin-left: 44%; width: 56%; filter: brightness(.6); mask: linear-gradient(90deg, transparent, #000 45%); }
+  .give :global(.emblem) { position: absolute; left: calc(44% + 56% * .488); top: 50%; translate: -50% -50%; width: 240px; height: auto; filter: drop-shadow(0 12px 40px var(--shade)); }
+  .words { position: relative; max-width: 60%; } /* clear of the emblem */
+  .address { --edge: var(--steel); display: flex; align-items: center; width: fit-content; max-width: 100%; margin-top: var(--space); padding-inline: var(--space) var(--frame); border-radius: var(--pill); }
+  .address input { width: 43ch; height: var(--control); padding: 0; font: var(--text-s) ui-monospace, 'SF Mono', monospace; color: inherit; background: none; border: 0; outline: 0; text-overflow: ellipsis; }
+  .address:has(input:focus-visible) { outline: 2px solid var(--beam); outline-offset: 4px; }
+  .address button { flex: none; display: flex; align-items: center; gap: var(--tight); height: var(--control); padding-inline: var(--frame); color: var(--steel); transition: color var(--fast); }
+  .address button:hover { color: var(--white); }
+  .address svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 900px) {
+    .give { --g1: 49%; --g2: 24%; padding-top: 0; }
+    .light :global(.still) { margin-left: -.75%; width: 104%; max-width: none; height: 270px; mask: linear-gradient(#000 45%, transparent); }
+    .give :global(.emblem) { position: static; translate: none; justify-self: center; width: 150px; margin-block: var(--space); }
+    .words { max-width: none; }
+    .address input { font-size: 16px; } /* or iPhones zoom in on the field */
+  }
+</style>

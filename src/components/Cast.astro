@@ -3,7 +3,6 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Still from './Still.astro';
-import { list } from '../lib/universe';
 import fallen from '../assets/cast/the-fallen.webp';
 import redEye from '../assets/cast/red-eye.webp';
 import goldEye from '../assets/cast/gold-eye.webp';
@@ -14,45 +13,47 @@ import beam from '../assets/stills/beam.webp';
 import valley from '../assets/stills/valley.webp';
 // Wide card: w is the figure's width, x its centre, y its top, in % of the card. Tall card (small screens): tw, tx, ty.
 // Keep whatever reaches the bottom of the card within its sides: only the upper body may spill out.
-const looks: Record<string, { figure: ImageMetadata; scene: ImageMetadata; light: string; text: string; w: number; x: number; y: number; tw: number; tx: number; ty?: number }> = {
-  'the-fallen': { figure: fallen, scene: crater, light: '#ff4a48', w: 47, x: 75.5, y: -6, tw: 82, tx: 50,
-    text: "Quiet, stubborn and quick with his fists. He never starts a fight, but he won't walk away from one." },
-  'red-eye': { figure: redEye, scene: beam, light: '#ff4a48', w: 70, x: 16, y: -6, tw: 114, tx: 36, ty: -5,
-    text: 'The bigger of the two beasts, and the first to charge. Its eyes burn brighter when it gets angry.' },
+const looks: Record<string, { figure: ImageMetadata; scene: ImageMetadata; light: string; name: string; role: string; text: string; w: number; x: number; y: number; tw: number; tx: number; ty?: number }> = {
+  'the-fallen': { figure: fallen, scene: crater, light: 'var(--beam)', w: 47, x: 75.5, y: -6, tw: 82, tx: 50,
+    name: 'The Fallen', role: 'Hero', text: "He fell from a world that is no more. He speaks little, fears nothing, and never learned to kneel." },
+  'red-eye': { figure: redEye, scene: beam, light: 'var(--beam)', w: 70, x: 16, y: -6, tw: 114, tx: 36, ty: -5,
+    name: 'Red Eye', role: 'Companion', text: 'The greater of the two beasts, and the first to charge. When its rage wakes, its eyes catch fire.' },
   'gold-eye': { figure: goldEye, scene: valley, light: '#ffc545', w: 84, x: 12, y: -9, tw: 126, tx: 33, ty: -7,
-    text: 'Smaller, lighter and always a step ahead. It runs beside Red Eye wherever the trail leads.' },
+    name: 'Gold Eye', role: 'Companion', text: 'Smaller, swifter, always one stride ahead. Where Red Eye hunts, two golden eyes are never far.' },
   'the-warlord': { figure: warlord, scene: forest, light: '#a9c46a', w: 96, x: 86.5, y: -6, tw: 126, tx: 56,
-    text: 'He leads his band through the frozen forest, and expects anyone who crosses his path to kneel.' },
+    name: 'The Warlord', role: 'Villain', text: 'The frozen forest is his, and so is all that enters it. Those who cross his path kneel, or break.' },
 };
-// Characters without a figure stay off the landing until the film is out.
-const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({ ...c.data, ...looks[c.id] }));
+interface Props { only?: string[] }
+const { only } = Astro.props;
+const cast = Object.entries(looks).filter(([key]) => !only || only.includes(key)).map(([, look]) => look);
 ---
 <section class="cast" id="characters" aria-labelledby="cast">
   <h2 id="cast" class="wrap">Drawn to the light</h2>
   <ul class="slides">
     {cast.map((c) => (
       <li class:list={['card', { left: c.x < 50}]} style={`--light:${c.light};--w:${c.w}%;--x:${c.x}%;--y:${c.y}%;--tw:${c.tw}%;--tx:${c.tx}%;--ty:${c.ty ?? 0}%`}>
-        <div class="scene rim"><Still src={c.scene} sizes="(max-width: 700px) 100vw, 50vw" /></div>
+        <div class="scene frame rim"><Still src={c.scene} sizes="(max-width: 700px) 100vw, 50vw" /></div>
         <div class="cut"><div><Image class="figure" src={c.figure} alt="" widths={[480, 800, 1150]} sizes="(max-width: 700px) 110vw, (max-width: 1200px) 55vw, min(42vw, 600px)" quality={88} /></div></div>
         <div class="who">
-          <h3>{c.title}</h3>
+          <h3>{c.name}</h3>
           <p class="role">{c.role}</p>
           <p>{c.text}</p>
         </div>
       </li>
     ))}
   </ul>
-  <div class="marks">{cast.map((c, i) => <button type="button" aria-label={`Show ${c.title}`} aria-current={i === 0 ? 'true' : 'false'} style={`--light:${c.light}`} />)}</div>
+  <div class="marks">{cast.map((c, i) => <button type="button" aria-label={`Show ${c.name}`} aria-current={i === 0 ? 'true' : 'false'} style={`--light:${c.light}`} />)}</div>
 </section>
 <script>
   import { slider } from '../lib/slider';
   slider(document.querySelector<HTMLElement>('.cast ul')!, [...document.querySelectorAll<HTMLButtonElement>('.cast .marks button')]);
 </script>
 <style>
-  .cast { padding-top: var(--gap); overflow-x: clip; }
-  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 3rem) var(--frame); margin-inline: var(--side); overflow: visible; }
+  .cast { overflow: clip; }
+  .cast h2 { margin-bottom: calc(var(--space) + var(--frame)); } /* clear of the hair that rises above the first card */
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap) var(--frame); margin-inline: var(--side); overflow: visible; }
   .card { position: relative; aspect-ratio: 16 / 10; }
-  .scene { --edge: var(--light); position: absolute; inset: 0; overflow: hidden; border-radius: var(--round-s); isolation: isolate; }
+  .scene { --edge: var(--light); position: absolute; inset: 0; }
   .scene :global(.still) { filter: blur(6px) brightness(.2); scale: 1.1; transition: filter var(--slow); }
   .scene::before { content: ''; position: absolute; z-index: 1; inset: 0; background: radial-gradient(45% 75% at var(--x) 50%, color-mix(in srgb, var(--light) 34%, transparent), transparent); opacity: .35; transition: opacity var(--slow); }
   /* Open above, but the bottom follows the card's rounded corners. */
@@ -63,14 +64,14 @@ const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({
       radial-gradient(circle at 0 0, #000 calc(var(--r) - .5px), transparent var(--r)) calc(100% - var(--o)) 100% / var(--r) var(--r);
     mask-repeat: no-repeat; }
   .cut > div { position: absolute; inset: var(--o) var(--o) 0; }
-  .cut :global(.figure) { position: absolute; top: var(--y); left: var(--x); width: var(--w); max-width: none; height: auto; translate: -50%; transform-origin: 100% 50%; filter: drop-shadow(0 14px 22px #07030480); transition: scale var(--slow) var(--ease); }
+  .cut :global(.figure) { position: absolute; top: var(--y); left: var(--x); width: var(--w); max-width: none; height: auto; translate: -50%; transform-origin: 100% 50%; filter: drop-shadow(0 14px 22px var(--shade)); transition: scale var(--slow) var(--ease); }
   .left :global(.figure) { transform-origin: 0 50%; }
   .who { position: absolute; z-index: 1; bottom: var(--pad); left: var(--pad); width: 36%; }
   .left .who { left: auto; right: var(--pad); }
   /* Close-up: the card's edge crops the back of the body. */
   @media (min-width: 1201px) { .cut { clip-path: inset(0 var(--o) 0 0); } .left .cut { clip-path: inset(0 0 0 var(--o)); } }
-  .role { margin: .15rem 0 .9rem; color: var(--light); }
-  .who p:not(.role) { color: var(--steel); line-height: 1.42; }
+  .role { margin-block: var(--tight) var(--frame); color: var(--light); }
+  .who p:not(.role) { color: var(--steel); }
   .card:hover :global(.figure) { scale: 1.012; }
   .card:hover .scene::before { opacity: .6; }
   .card:hover :global(.still) { filter: blur(6px) brightness(.28); }
@@ -82,23 +83,20 @@ const cast = (await list('characters')).filter((c) => looks[c.id]).map((c) => ({
     .cut > div::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, var(--shade) 52%, var(--black)); }
     .cut :global(.figure) { top: max(var(--y), -6%, -38px); width: var(--tw); }
     .left .cut :global(.figure) { top: max(var(--ty), -36px); }
-    .who, .left .who { inset: auto var(--pad) var(--pad); width: auto; max-width: 42ch; }
-    .role { margin-bottom: .5rem; }
+    .who, .left .who { inset: auto var(--pad) var(--pad); width: auto; }
   }
-  /* Phones: one card at a time, swiped. The card in the middle is lit, its neighbours wait in the dark. */
+  /* Phones: one card at a time, swiped. */
   @media (max-width: 700px) {
-    h2 { margin-bottom: 0; }
-    ul { display: flex; gap: 16px; margin: 0; padding: 2.6rem var(--gutter) 0; overflow: auto hidden; }
+    .cast h2 { margin-bottom: 0; }
+    ul { display: flex; gap: var(--space); margin: 0; padding: var(--gap) var(--gutter) 0; overflow: auto hidden; }
     .card { aspect-ratio: 5 / 7; }
     .cut { --o: 40px; overflow: clip; } /* or the hidden legs would add empty space to scroll into */
     .marks { display: flex; }
     @media (prefers-reduced-motion: no-preference) {
       @supports (animation-timeline: view()) {
-        .card { view-timeline: --card inline; animation: pass linear both; animation-timeline: --card; }
-        .cut :global(.figure) { animation: glide linear both; animation-timeline: --card; }
+        .cut :global(.figure) { animation: glide linear both; animation-timeline: --slide; }
       }
     }
   }
-  @keyframes pass { 0%, 100% { scale: .94; opacity: .35; } 50% { scale: 1; opacity: 1; } }
   @keyframes glide { from { transform: translateX(22%); } to { transform: translateX(-22%); } }
 </style>

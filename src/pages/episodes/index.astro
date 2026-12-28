@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Still from '../../components/Still.astro';
+import { url } from '../../lib/url';
+import watched from '../../assets/stills/watched.webp';
+import emblem from '../../assets/brand/emblem.webp';
+const episodes = (await getCollection('episodes')).sort((a, b) => Number(b.id) - Number(a.id)); // latest first
+---
+<Base title="Episodes" description="Follow the legend of VYRA, episode by episode." image={episodes[0].data.image}>
+  <Hero short title="One legend, episode by episode" image={watched} />
+  <ul>
+    {episodes.map(({ id, data }) => (
+      <li>
+        <a class="card frame rim" href={url(`/episodes/${id}`)}>
+          <div class="pic"><Still src={data.image} focus={data.focus} sizes="(max-width: 700px) 178vw, 930px" /></div>
+          <div class="words">
+            <p>Episode {id} <span class="tag">{data.duration}</span></p>
+            <h2>{data.title}</h2>
+            <p>{data.summary}</p>
+          </div>
+        </a>
+      </li>
+    ))}
+    <li>
+      <div class="card soon frame rim">
+        <Image class="emblem" src={emblem} alt="" widths={[260, 520]} sizes="170px" />
+        <div class="words">
+          <p>Episode {episodes.length + 1}</p>
+          <h2>Where will the light fall next?</h2>
+          <p>No one knows which world it will open, or who will wake there. Supporters have a say in both.</p>
+        </div>
+      </div>
+    </li>
+  </ul>
+</Base>
+<style>
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 240px auto; gap: var(--frame); margin-inline: var(--side); }
+  /* Two rows shared by neighbouring cards, picture then text, so their texts start on the same line. */
+  li, .card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+  .words { grid-row: 2; }
+  .card { padding: var(--pad); }
+  .pic { position: absolute; z-index: -1; inset: 0; }
+  .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 30%, var(--shade) 78%, var(--black)); }
+  .words p { color: var(--steel); }
+  h2 { margin-block: var(--tight); font: 500 var(--title-s)/var(--lines-title) var(--sans); } /* a card title, like the character names */
+  /* Nothing to see yet: only the emblem, on black. */
+  .soon :global(.emblem) { place-self: center; width: auto; height: 170px; }
+  @media (max-width: 700px) { ul { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 200px auto; } }
+</style>

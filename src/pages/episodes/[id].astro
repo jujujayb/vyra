@@ -1,0 +1,86 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Shot from '../../components/Shot.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import Countdown from '../../components/Countdown.astro';
+import Lit from '../../components/Lit.astro';
+import Cast from '../../components/Cast.astro';
+import { url } from '../../lib/url';
+export async function getStaticPaths() {
+  return (await getCollection('episodes')).map((episode) => ({ params: { id: episode.id }, props: { episode } }));
+}
+const { episode } = Astro.props;
+const { title, duration, summary, image, focus, characters, scenes, wallpapers } = episode.data;
+// The summary is set large, with its last sentence in white.
+const [, start, end] = summary.match(/^(.*[.!?]) (.+)$/) ?? [, '', summary];
+---
+<Base title={`Episode ${episode.id}: ${title}`} description={summary} image={image}>
+  <Hero short {title} {image} {focus}>
+    <p class="lead" slot="lead">Episode {episode.id} <span class="tag">{duration}</span></p>
+    <Countdown />
+  </Hero>
+
+  <section class="wrap" aria-labelledby="story">
+    <Lit as="h2" id="story" lines={[start, end]} top />
+  </section>
+
+  <Cast only={characters} />
+
+  <section id="scenes" aria-labelledby="scenes-title">
+    <h2 class="wrap" id="scenes-title">The tale, scene by scene</h2>
+    <ol>
+      {scenes.map((s, i) => (
+        <li>
+          <Shot src={s.image} alt={s.title} sizes={i === 0 || i === scenes.length - 1 ? '100vw' : '(max-width: 700px) 100vw, 50vw'} />
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    <Lightbox />
+  </section>
+
+  {wallpapers.length > 0 && <section class="papers" id="wallpapers" aria-labelledby="papers-title">
+    <h2 class="wrap" id="papers-title">Wallpapers</h2>
+    <ul>
+      {wallpapers.map((w) => (
+        <li>
+          <a class="frame rim" href={w.image.src} download={`vyra-${w.title.toLowerCase().replaceAll(' ', '-')}.jpg`} aria-label={`Download the ${w.title} wallpaper`}>
+            <Image class="still" src={w.image} alt="" widths={[360, 640, 960]} sizes="(max-width: 700px) 50vw, 25vw" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>}
+
+  <section class="wrap next" aria-labelledby="next">
+    <h2 class="phrase" id="next">The legend has only begun. <span>Help us write what comes next.</span></h2>
+    <a class="btn" href={url('/#support')}>Support the project</a>
+  </section>
+</Base>
+<script>
+  // On a phone, a download lands in a folder. An open picture can go straight to the photos.
+  if (matchMedia('(hover: none)').matches) document.querySelectorAll('.papers a').forEach((a) => a.removeAttribute('download'));
+</script>
+<style>
+  ol, .papers ul { display: grid; gap: var(--space) var(--frame); margin-inline: var(--side); padding: 0; list-style: none; }
+  ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The first and last scenes open and close the story, on the full width. */
+  li:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  ol li:is(:first-child, :last-child) :global(.shot) { aspect-ratio: 21 / 9; }
+  li h3 { margin-top: calc(var(--space) - 3px); } /* as much air above the letters as below them */
+  li :is(h3, p) { padding-inline: var(--pad); }
+  li p { max-width: none; margin-top: var(--tight); color: var(--steel); }
+  .papers ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--frame); }
+  .papers li { grid-column: auto; }
+  .papers .frame { aspect-ratio: 2160 / 4696; }
+  .next { text-align: center; }
+  @media (max-width: 700px) {
+    ol { grid-template-columns: minmax(0, 1fr); }
+    ol li:is(:first-child, :last-child) :global(.shot) { aspect-ratio: 16 / 9; }
+    .papers ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

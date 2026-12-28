@@ -1,7 +1,7 @@
 /** Dots and mouse dragging for a row that snaps one slide at a time. Touch and trackpad use the native scroll. */
 export function slider(row: HTMLElement, marks: HTMLButtonElement[]) {
   const slides = row.children as HTMLCollectionOf<HTMLElement>;
-  const step = () => slides[1].offsetLeft - slides[0].offsetLeft;
+  const step = () => (row.scrollWidth - row.clientWidth) / (slides.length - 1); // also right when several slides are visible at once
   const show = (i: number) => row.scrollTo({ left: i * step() });
   const now = () => Math.round(row.scrollLeft / step());
   marks.forEach((m, i) => m.addEventListener('click', () => show(i)));

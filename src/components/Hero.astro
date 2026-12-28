@@ -1,15 +1,28 @@
 ---
+// The opening of a page: a frame of light that sinks into the page. The default slot sits beside the title.
 import Still from './Still.astro';
 import Loop from './Loop.astro';
 import type { ImageMetadata } from 'astro';
-interface Props { title: string; lead: string; image: ImageMetadata; focus?: string; loop?: string; short?: boolean; level?: 'h1' | 'h2' }
-const { title, lead, image, focus, loop, short, level: Heading = 'h1' } = Astro.props;
+interface Props { title: string; lead?: string; image: ImageMetadata; focus?: string; loop?: string; short?: boolean }
+const { title, lead, image, focus, loop, short } = Astro.props;
 ---
 <header class:list={['hero', 'rim', { short }]}>
   <div class="bg">{loop ? <Loop src={loop} poster={image} focus={focus} eager /> : <Still src={image} focus={focus} eager />}</div>
   <div class="wrap">
-    <Heading>{title}</Heading>
-    <p class="lead">{lead}</p>
+    <div>
+      <h1>{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      <slot name="lead" />
+    </div>
     <slot />
   </div>
 </header>
+<style>
+  .hero { --foot: transparent; --g3: 30%; --g4: 14%; display: grid; align-items: end; min-height: min(80svh, 720px); margin: var(--space) var(--side) 0; padding-block: calc(2 * var(--gap)) var(--pad); border-radius: var(--round); isolation: isolate; }
+  .short { min-height: min(46svh, 400px); }
+  .bg { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: clip;
+    mask: linear-gradient(#000 72%, transparent calc(100% - var(--round) * .6)); } /* a dark layer on top would leave a hairline at the edge */
+  .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--shade) -25%, transparent 35%, var(--shade) 72%); }
+  .wrap { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space); }
+  .hero:not(.short) h1 { max-width: 14em; } /* leaves room beside it */
+</style>

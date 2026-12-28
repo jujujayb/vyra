@@ -1,0 +1,34 @@
+---
+// The idea of the universe, for someone who has never heard of VYRA: a row of cards to slide through.
+import Still from './Still.astro';
+import collections from '../assets/stills/warband.webp';
+import planets from '../assets/stills/valley.webp';
+import lore from '../assets/stills/rock.webp';
+const rules = [
+  [collections, 'Heroes of every collection', 'They come from all over the NFT world. Here they fight, fall and rise in the same legend.', '50% 20%'],
+  [planets, 'Many worlds, one saga', 'The tale crosses from planet to planet. It begins on the Frozen Reach, a world of snow and ice.', '62% 50%', '45%'],
+  [lore, 'A legend written by many', 'Those who stand with VYRA help decide which planet comes next, and who enters the tale.', '50% 60%'],
+] as const;
+---
+<section class="lore" aria-label="What is VYRA?">
+  <ul class="slides">{rules.map(([src, title, text, focus, up]) => (
+    <li class="frame rim" style={up && `--up:${up}`}><Still src={src} focus={focus} sizes="(max-width: 700px) 160vw, 860px" /><div class="words"><h3>{title}</h3><p>{text}</p></div></li>
+  ))}</ul>
+  <div class="marks">{rules.map(([, title], i) => <button type="button" aria-label={`Show: ${title}`} aria-current={i === 0 ? 'true' : 'false'} />)}</div>
+</section>
+<script>
+  import { slider } from '../lib/slider';
+  slider(document.querySelector<HTMLElement>('.lore ul')!, [...document.querySelectorAll<HTMLButtonElement>('.lore .marks button')]);
+</script>
+<style>
+  ul { gap: var(--frame); padding-inline: var(--side); cursor: grab; }
+  ul:active { cursor: grabbing; }
+  .lore li { display: grid; align-items: end; width: min(600px, 100%); aspect-ratio: 16 / 9; }
+  li :global(.still) { position: absolute; z-index: -1; inset: calc(var(--up, 0%) * -1) 0 0; height: calc(100% + var(--up, 0%)); mask: linear-gradient(#000 calc(20% + var(--up, 0%) / 2), #00000026 calc(68% + var(--up, 0%) / 5), transparent 92%); } /* the picture sinks into the black, the edge stays. --up lifts a picture whose subject is low */
+  .words { padding: var(--pad); }
+  p { margin-top: var(--tight); color: var(--steel); }
+  @media (max-width: 700px) {
+    ul { gap: var(--space); padding-inline: var(--gutter); }
+    .lore li { aspect-ratio: 1; }
+  }
+</style>

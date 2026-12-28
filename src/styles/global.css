@@ -4,18 +4,17 @@
 /* Base */
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 html { background: var(--black); scroll-behavior: smooth; }
-body { font: 400 var(--text)/1.65 var(--sans); color: var(--silver); background: var(--black); overflow-x: clip; -webkit-font-smoothing: antialiased; }
-h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.15; }
-h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
-h1 { max-width: 24ch; font-size: var(--title-l); }
-h2 { font-size: var(--title); color: transparent; line-height: 1.25; background: linear-gradient(#fff 25%, #a39c9e) 0 0 / 100% 1.25em text; } /* one gradient per line */
-@media (forced-colors: active) { h2 { color: CanvasText; background: none; } }
-h3, dt { font-size: var(--title-s); font-weight: 500; line-height: 1.35; }
+body { font: 400 var(--text)/var(--lines) var(--sans); color: var(--white); background: var(--black); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, dt { font-weight: 400; line-height: var(--lines-title); text-wrap: balance; overflow-wrap: break-word; }
+h1, h2 { font-family: var(--display); }
+h1 { font-size: var(--title-l); }
+h2 { font-size: var(--title); }
+h3, dt { font-size: var(--title-s); font-weight: 500; }
 /* A sentence set large: the text font, grey, with its last words in white. */
-.phrase { font: 400 var(--title-l)/1.3 var(--sans); letter-spacing: -.01em; color: var(--steel); background: none; text-wrap: balance; }
-.phrase span { display: block; color: #fff; }
+.phrase { max-width: none; font: 400 var(--title-l)/var(--lines-title) var(--sans); letter-spacing: -.01em; color: var(--steel); text-wrap: balance; }
+.phrase span { display: block; color: var(--white); }
 section > h2 { margin-bottom: var(--space); }
-p { max-width: 62ch; text-wrap: pretty; }
+p, dd { max-width: 50ch; text-wrap: pretty; }
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; padding: 0; }
 img, video, svg { display: block; max-width: 100%; }
@@ -24,22 +23,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 [hidden] { display: none !important; }
 
 /* Layout */
+main > * + *, .foot { margin-top: var(--gap); } /* the only space between sections: none of them adds its own */
+main > * { scroll-margin-top: var(--space); }
 .wrap { width: 100%; padding-inline: calc(var(--side) + var(--pad)); }
 .rim > .wrap { padding-inline: var(--pad); }
-.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space) clamp(2rem, 7vw, 7rem); align-items: center; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space) var(--gap); align-items: center; }
 @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
-.rows > div { row-gap: .4rem; padding-block: var(--space); }
+.rows > div { row-gap: var(--tight); padding-block: var(--space); }
 .rows > div:first-child { padding-top: 0; }
-.rows > div + div { border-top: 1px solid var(--line); }
-.rows dd { max-width: 46ch; color: var(--steel); }
-.still { width: 100%; height: 100%; object-fit: cover; }
-.frame { display: block; overflow: hidden; border-radius: var(--round-s); isolation: isolate; background: var(--midnight); }
-.frame .still { transition: scale calc(2 * var(--slow)) var(--ease); }
-.lead { line-height: 1.5; max-width: 46ch; }
-:is(h1, h2) + .lead { margin-top: 1.1rem; }
-.lead + :is(.btn, .link) { margin-top: var(--space); }
-.skip { position: fixed; z-index: 20; top: -4rem; left: 1rem; padding: .6rem 1rem; background: var(--silver); color: var(--black); border-radius: var(--pill); }
-.skip:focus { top: 1rem; }
+.rows > div:last-child { padding-bottom: 0; }
+.rows > div + div { border-top: 1px solid var(--glass); }
+.rows dd, .lead { color: var(--steel); }
+.still { width: 100%; height: 100%; object-fit: cover; transition: scale var(--slow) var(--ease); }
+.frame { display: block; overflow: hidden; border-radius: var(--round-s); isolation: isolate; }
+:is(h1, h2) + .lead { margin-top: var(--frame); }
+.skip { position: fixed; z-index: 20; top: calc(-1 * var(--gap)); left: var(--frame); padding: var(--frame) var(--space); background: var(--white); color: var(--black); border-radius: var(--pill); }
+.skip:focus { top: var(--frame); }
 
 /* Rim: uneven glints on the edge of a picture. g1 top, g2 bottom, g3 left, g4 right. The mask keeps only the outer pixel. */
 .rim { --g1: 49%; --g2: 81%; --g3: 64%; --g4: 24%; position: relative; }
@@ -51,46 +50,50 @@ li:nth-child(4n) > .rim { --g1: 88%; --g2: 37%; --g3: 47%; --g4: 86%; }
   background: radial-gradient(34% 60% at var(--g1) 0, var(--edge), transparent), radial-gradient(22% 50% at var(--g2) 100%, var(--foot, var(--glint)), transparent),
     radial-gradient(12% 34% at 0 var(--g3), var(--glint), transparent), radial-gradient(12% 26% at 100% var(--g4), var(--glint), transparent), linear-gradient(var(--base), var(--foot, var(--base)));
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* A frame that can be pressed turns red, and its picture comes a little closer. */
+:is(a, button).rim:is(:hover, :focus-visible) { --edge: var(--beam); }
+:is(a, button).rim:is(:hover, :focus-visible) .still { scale: 1.03; }
 
 /* Glass: controls only. Light catches the top and bottom and leaves the sides dark. */
 .pane, .btn, .close { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
-  box-shadow: inset 0 1px 1px -.4px color-mix(in srgb, var(--edge) 85%, transparent), inset 0 -1px 1px -.4px color-mix(in srgb, var(--edge) 50%, transparent), inset 0 0 0 .5px #ffffff17; }
-.close { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: #07030473; }
+  box-shadow: inset 0 1px 1px -.4px color-mix(in srgb, var(--edge) 85%, transparent), inset 0 -1px 1px -.4px color-mix(in srgb, var(--edge) 50%, transparent), inset 0 0 0 .5px var(--glass); }
+.close { display: grid; place-items: center; width: var(--control); height: var(--control); padding: 0; border-radius: var(--pill); background: var(--shade); }
 .close .cross { transition: rotate var(--slow) var(--ease); }
 .close:hover .cross { rotate: 90deg; }
 
 /* Buttons and links */
-.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 1.1rem; min-height: 56px; padding: .8rem 1.7rem; color: #fff; font-weight: 500; border-radius: var(--pill); transition: color var(--slow) var(--ease); }
-.btn::before { content: ''; position: absolute; z-index: -1; inset: 0; background: #fff; scale: 0 1; transform-origin: right; transition: scale var(--slow) var(--ease); }
+.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: var(--frame); min-height: var(--control); padding-inline: var(--space); color: var(--white); font-weight: 500; border-radius: var(--pill); transition: color var(--slow) var(--ease); }
+.btn::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--white); scale: 0 1; transform-origin: right; transition: scale var(--slow) var(--ease); }
 /* A white sheet sweeps across: in for a plain button, out for the main one, which starts white. */
 .btn:is(:hover, :focus-visible), .btn.play { color: var(--black); }
 .btn:is(:hover, :focus-visible)::before, .btn.play::before { scale: 1; transform-origin: left; }
 .btn.play { flex-direction: row-reverse; }
-.btn.play:is(:hover, :focus-visible) { color: #fff; }
+.btn.play:is(:hover, :focus-visible) { color: var(--white); }
 .btn.play:is(:hover, :focus-visible)::before { scale: 0 1; transform-origin: right; }
 .btn.play::after { content: ''; width: 11px; height: 13px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 /* A grey line, and a red one that comes in from the left and leaves by the right. */
-.link { padding: .7rem 0; background: linear-gradient(var(--beam) 0 0) 100% 100% / 0 1px, linear-gradient(var(--steel) 0 0) 0 100% / 100% 1px; background-repeat: no-repeat; background-origin: content-box; line-height: 1.75; transition: background-size var(--slow) var(--ease); }
+.link { position: relative; padding-block: var(--tight); background: linear-gradient(var(--beam) 0 0) 100% 100% / 0 1px, linear-gradient(var(--steel) 0 0) 0 100% / 100% 1px; background-repeat: no-repeat; transition: background-size var(--slow) var(--ease); }
+.link::after { content: ''; position: absolute; inset: calc(-1 * var(--frame)) 0; } /* easier to hit */
 .link:is(:hover, :focus-visible) { background-position: 0 100%; background-size: 100% 1px; }
 
-/* Opening: a frame of light that sinks into the page. */
-.hero { --foot: transparent; --g3: 30%; --g4: 14%; position: relative; display: grid; align-items: end; min-height: min(80svh, 720px); margin: var(--top) var(--side) 0; padding-block: 8rem var(--pad); border-radius: var(--round); isolation: isolate; }
-.hero.short { min-height: min(46svh, 400px); }
-.bg { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: clip;
-  mask: linear-gradient(#000 72%, transparent calc(100% - var(--round) * .6)); } /* a dark layer on top would leave a hairline at the edge */
-.bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#07030466, transparent 35%, var(--shade) 72%); }
-.loop, .loop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.loop video { opacity: 0; }
+/* A short fact beside a line of text. */
+.tag { display: inline-block; margin-left: var(--tight); padding: 2px var(--frame); font-size: var(--text-s); color: var(--white); background: var(--glass); border-radius: var(--pill); }
 
-/* Slider: one slide at a time, with its dots. See lib/slider.ts. */
+/* Slider: one slide at a time, with its dots. See lib/slider.ts. On phones the middle slide is lit, its neighbours wait in the dark. */
 .slides { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .slides::-webkit-scrollbar { display: none; }
 .slides > li { flex: none; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 @media (prefers-reduced-motion: no-preference) { .slides { scroll-behavior: smooth; } }
-.marks { display: flex; justify-content: center; }
-.marks button { display: grid; place-items: center; min-width: 26px; height: 44px; padding: 0 5px; }
-.marks button::before { content: ''; width: 8px; height: 8px; border-radius: var(--pill); background: #ffffff3d; transition: width var(--slow) var(--ease), background var(--slow); }
-.marks button[aria-current='true']::before { width: 28px; background: var(--light, var(--beam)); }
+.marks { display: flex; justify-content: center; margin-bottom: calc((8px - var(--control)) / 2); } /* the space is counted from the dots, not from their touch area */
+.marks button { display: grid; place-items: center; min-width: 26px; height: var(--control); padding: 0 var(--tight); }
+.marks button::before { content: ''; width: 8px; height: 8px; border-radius: var(--pill); background: var(--steel); opacity: .4; transition: width var(--slow) var(--ease), background var(--slow), opacity var(--slow); }
+.marks button[aria-current='true']::before { width: 28px; background: var(--light, var(--beam)); opacity: 1; }
+@media (max-width: 700px) {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) { .slides > li { view-timeline: --slide inline; animation: pass linear both; animation-timeline: --slide; } }
+  }
+}
+@keyframes pass { 0%, 100% { scale: .94; opacity: .35; } 50% { scale: 1; opacity: 1; } }
 
 /* Full-screen dialog */
 .screen { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; color: inherit; background: var(--black); }
@@ -98,33 +101,18 @@ li:nth-child(4n) > .rim { --g1: 88%; --g2: 37%; --g3: 47%; --g4: 86%; }
 .screen .close { position: absolute; }
 
 /* Navigation: plain white on the picture. The frame around it is already lit, so nothing inside it is, except the main button. */
-.nav { position: absolute; z-index: 10; top: var(--bar); inset-inline: calc(var(--side) + var(--pad)); display: flex; align-items: center; justify-content: space-between; }
-.home, .menu { display: flex; align-items: center; min-height: 52px; }
-.home svg { width: 100px; color: #fff; }
-#menu { color: #fff; border: 0; }
-#menu a { display: flex; align-items: center; gap: .5em; }
-#menu a svg { width: .55em; height: auto; transition: translate var(--fast) var(--ease); } /* this link scrolls down the page */
-#menu a:hover svg { translate: 0 2px; }
-@media (min-width: 901px) {
-  .menu { display: none; }
-  #menu { display: flex; position: static; margin: 0 -1.1rem 0 0; padding: 0; width: auto; overflow: visible; background: none; }
-  #menu a { position: relative; padding: .85rem 1.1rem; }
-  #menu a::after { content: ''; position: absolute; inset: auto 1.1rem .7rem; height: 1px; background: currentColor; scale: 0 1; transform-origin: 100% 50%; transition: scale var(--slow) var(--ease); }
-  #menu a:is(:hover, :focus-visible, [aria-current])::after { scale: 1; transform-origin: 0 50%; }
-}
-@media (max-width: 900px) {
-  .menu { padding-inline: 1.3rem; margin-right: -1.3rem; }
-  #menu { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 1.4rem var(--gutter); background: linear-gradient(var(--black), var(--midnight)); }
-  #menu:popover-open { display: flex; flex-direction: column; justify-content: center; gap: .6rem; }
-  #menu a { font-size: var(--title-l); line-height: 1.3; align-self: start; padding: .7rem 0; }
-  #menu .menu { position: absolute; top: var(--bar); right: var(--gutter); }
-}
+.nav { position: absolute; z-index: 10; top: calc(var(--space) + var(--pad) - var(--control) / 2 + 7px); inset-inline: calc(var(--side) + var(--pad)); display: flex; align-items: center; justify-content: space-between; }
+.home, .tab { display: flex; align-items: center; min-height: var(--control); }
+.home svg { width: 100px; }
+.tab { position: relative; }
+.tab::after { content: ''; position: absolute; inset: auto 0 var(--frame); height: 1px; background: currentColor; scale: 0 1; transform-origin: 100% 50%; transition: scale var(--slow) var(--ease); }
+.tab:is(:hover, :focus-visible, [aria-current])::after { scale: 1; transform-origin: 0 50%; }
 
-.foot { padding-bottom: 1.6rem; font-size: var(--text-s); }
-.foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.foot { padding-bottom: var(--space); font-size: var(--text-s); }
+.foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space); }
 .foot .wrap > a { flex: none; margin-left: -4px; } /* the image keeps a margin for its glow */
 .foot img { width: 56px; height: auto; }
-.foot .wrap > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 2rem; }
+.foot .wrap > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--frame) var(--space); }
 .foot p { color: var(--steel); }
 
 @media (prefers-reduced-motion: reduce) {

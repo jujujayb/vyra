@@ -1,40 +1,40 @@
-/* VYRA design tokens. Every colour, size, radius and speed of the site starts here. See them live at /design (npm run dev). */
+/* VYRA design tokens. Every colour, size, radius and speed of the site starts here. See them live at /design. */
 /* Light caught by the frames. On the landing it follows the footage, see index.astro. */
 @property --edge { syntax: '<color>'; inherits: true; initial-value: #eef3f6; }
 :root {
   color-scheme: dark;
   /* Colour */
-  --black: #070304; --midnight: #14070a; --beam: #ff4a48;
-  --silver: #f3ecec; /* main text */
-  --steel: #b7a4a6; /* secondary text */
-  --line: #ffffff1c; --glass: #ffffff12;
-  --shade: color-mix(in srgb, var(--black) 85%, transparent); /* over a picture, under text */
+  --black: #070304; --white: #fff; --beam: #ff4a48;
+  --steel: #b7a4a6; /* secondary text, lines under links */
+  --glass: #ffffff1a; /* controls, tags, dividers */
+  --shade: color-mix(in srgb, var(--black) 85%, transparent); /* over a picture */
 
-  /* Type: five sizes, whole pixels. rem, so they follow the reader's own text size. */
+  /* Type: five sizes, two line heights. rem, so they follow the reader's own text size. */
   --display: 'Michroma', 'Eurostile Extended', sans-serif; /* banner and section titles, countdown */
   --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --title-l: 2.5rem; --title: 1.75rem; --title-s: 1.375rem; --text: 1.0625rem; --text-s: .9375rem; /* 40 28 22 17 15 */
+  --title-l: 2.5rem; --title: 1.75rem; --title-s: 1.375rem; --text: 1.0625rem; --text-s: .875rem; /* 40 28 22 17 14 */
+  --lines-title: 1.25; --lines: 1.42;
 
-  /* Space */
+  /* Space: each step is at least twice the one before */
+  --tight: 4px; /* a title and its text */
   --frame: 12px; /* between frames */
   --space: 32px; /* between blocks, and from a frame to anything inside it */
   --gap: 64px; /* between sections */
-  --top: 28px; /* above the opening */
+  --control: 48px; /* height of anything to press */
 
   /* Shape and motion */
   --round: 36px; --round-s: 24px; --pill: 999px;
   --ease: cubic-bezier(.2, .7, .1, 1); --fast: .3s; --slow: .6s;
 
   /* Computed from the above. --side centres every frame. */
-  --max: 1280px; --side: max(var(--frame), (100% - var(--max)) / 2);
+  --side: max(var(--frame), (100% - 1280px) / 2);
   --pad: max(var(--space), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --gutter: calc(var(--frame) + var(--pad));
-  --bar: calc(var(--top) + var(--pad) - 19px); /* top of the menu */
 }
-/* Breakpoints, the same three everywhere: 1200px (cards, sizes), 900px (menu and columns), 700px (phones, sizes). */
+/* Breakpoints, the same three everywhere: 1200px (type, cards), 900px (columns), 700px (phones, space). */
 @media (max-width: 1200px) {
-  :root { --title-l: 2rem; --title: 1.5rem; --title-s: 1.25rem; --gap: 48px; --top: 20px; --round-s: 20px; } /* 32 24 20 */
+  :root { --title-l: 1.75rem; --title: 1.375rem; --title-s: 1.0625rem; } /* one step down the same scale */
 }
 @media (max-width: 700px) {
-  :root { --title-l: 1.75rem; --title: 1.375rem; --title-s: 1.125rem; --frame: 8px; --space: 20px; --gap: 40px; --top: 14px; --round: 28px; --round-s: 16px; } /* 28 22 18 */
+  :root { --frame: 8px; --space: 20px; --gap: 40px; --round: 24px; --round-s: 16px; }
 }

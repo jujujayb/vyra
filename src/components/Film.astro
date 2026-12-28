@@ -1,19 +1,21 @@
 ---
-// The film itself: a button that appears at the release, and a full-screen player that ends on the project page.
+// The film itself: a button that appears at the release, and a full-screen player that ends on an invitation to support the project.
 import { getImage } from 'astro:assets';
 import { url } from '../lib/url';
 import Cross from './Cross.astro';
 import beam from '../assets/stills/beam.webp';
+interface Props { out?: boolean }
+const { out = false } = Astro.props;
 const poster = await getImage({ src: beam, width: 1920, format: 'webp' });
 ---
-<button class="btn play" type="button" data-watch hidden>Watch the film</button>
+<button class="btn play" type="button" data-watch hidden={!out}>Watch the film</button>
 <dialog class="film screen" aria-label="The film">
   <video data-src={url('/media/film.mp4')} data-light={url('/media/film-720.mp4')} data-poster={poster.src} controls playsinline preload="none"></video>
   <div class="after" hidden>
-    <h2 tabindex="-1">This is only the first of many</h2>
-    <p class="lead">VYRA is a multiverse in the making. You can help decide what comes next.</p>
+    <h2 tabindex="-1">The legend has only begun</h2>
+    <p class="lead">More worlds are waiting in the dark. Help decide which one wakes next.</p>
     <div class="next">
-      <a class="btn" href={url('/project')}>Support the project</a>
+      <a class="btn" href={url('/#support')}>Support the project</a>
       <button class="link" type="button" data-again>Watch again</button>
     </div>
   </div>
@@ -42,6 +44,7 @@ const poster = await getImage({ src: beam, width: 1920, format: 'webp' });
   });
   dialog.querySelector('[data-again]')!.addEventListener('click', play);
   dialog.querySelector('.close')!.addEventListener('click', () => { film.pause(); dialog.close(); });
+  dialog.querySelector('.next a')!.addEventListener('click', () => dialog.close()); // so Back returns to the page, not to the player
   dialog.addEventListener('close', () => {
     film.pause();
     loops.forEach((v) => { if (v.src && v.getBoundingClientRect().bottom > 0) v.play().catch(() => {}); });
@@ -61,14 +64,12 @@ const poster = await getImage({ src: beam, width: 1920, format: 'webp' });
   .after { padding-inline: var(--gutter); text-align: center; }
   .after h2 { outline: none; }
   .after .lead { margin-inline: auto; }
-  .next { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 2.2rem; margin-top: 2.2rem; }
+  .next { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space); margin-top: var(--space); }
   .failed { padding-inline: var(--gutter); }
-  .close { top: max(1.4rem, env(safe-area-inset-top)); right: var(--gutter); }
-  /* Leave the corner to the sound button of the iPhone player. */
-  @media (max-width: 900px) { .close { top: 3.4rem; } }
+  .close { top: max(var(--space), env(safe-area-inset-top)); right: var(--gutter); }
+  @media (max-width: 900px) { .close { top: var(--gap); } } /* the corner belongs to the sound button of the iPhone player */
   @media (prefers-reduced-motion: no-preference) {
-    dialog[open] { animation: in .6s both; }
-    .after { animation: in 1.2s both; }
+    dialog[open], .after { animation: in var(--slow) both; }
     @keyframes in { from { opacity: 0; } }
   }
 </style>

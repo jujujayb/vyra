@@ -1,0 +1,25 @@
+---
+// A large sentence whose words light up in turn as the page scrolls. `top` is for one already on screen when the page opens:
+// it follows the first scroll instead of its own way up the screen.
+interface Props { as?: 'p' | 'h2'; id?: string; lines: string[]; top?: boolean }
+const { as: Tag = 'p', id, lines, top = false } = Astro.props;
+const words = lines.map((line) => line.split(' '));
+const total = words.flat().length;
+let n = 0;
+---
+<Tag class:list={['phrase', 'lit', { top }]} id={id}>{words.map((line, l) => <Fragment>{l > 0 && ' '}<span>{line.map((w, i) => <Fragment>{i > 0 && ' '}<i style={`--at:${(n++ / total).toFixed(2)}`}>{w}</i></Fragment>)}</span></Fragment>)}</Tag>
+<style>
+  .lit { margin: 0; text-align: center; }
+  .lit span:not(:last-child) { color: inherit; }
+  i { font-style: normal; }
+  /* From the bottom fifth of the screen to its middle. Browsers without scroll animations keep the two tones. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .lit { view-timeline: --lit block; }
+      i { animation: light linear both; animation-timeline: --lit; animation-range: cover calc(18% + var(--at) * 26%) cover calc(26% + var(--at) * 26%); }
+      .top i { animation-timeline: scroll(root); animation-range: calc(var(--at) * 170px) calc(70px + var(--at) * 170px); }
+    }
+  }
+  @keyframes light { from { color: color-mix(in srgb, var(--steel) 40%, var(--black)); } to { color: var(--white); } }
+  @media (max-width: 900px) { .lit { text-align: left; } }
+</style>
