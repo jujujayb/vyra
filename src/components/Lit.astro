@@ -16,7 +16,7 @@ let n = 0;
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .lit { view-timeline: --lit block; }
-      i { animation: light linear both; animation-timeline: --lit; animation-range: cover calc(18% + var(--at) * 26%) cover calc(26% + var(--at) * 26%); }
+      i { animation-name: light; animation-timeline: --lit; animation-range: cover calc(18% + var(--at) * 26%) cover calc(26% + var(--at) * 26%); }
       .top i { animation-timeline: scroll(root); animation-range: calc(var(--at) * 170px) calc(70px + var(--at) * 170px); }
     }
   }

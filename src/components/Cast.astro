@@ -66,7 +66,7 @@ const cast = Object.entries(looks).filter(([key]) => !only || only.includes(key)
   .cut > div { position: absolute; inset: var(--o) var(--o) 0; }
   .cut :global(.figure) { position: absolute; top: var(--y); left: var(--x); width: var(--w); max-width: none; height: auto; translate: -50%; transform-origin: 100% 50%; filter: drop-shadow(0 14px 22px var(--shade)); transition: scale var(--slow) var(--ease); }
   .left :global(.figure) { transform-origin: 0 50%; }
-  .who { position: absolute; z-index: 1; bottom: var(--pad); left: var(--pad); width: 36%; }
+  .who { position: absolute; z-index: 1; bottom: var(--pad); left: var(--pad); width: 38%; }
   .left .who { left: auto; right: var(--pad); }
   /* Close-up: the card's edge crops the back of the body. */
   @media (min-width: 1201px) { .cut { clip-path: inset(0 var(--o) 0 0); } .left .cut { clip-path: inset(0 0 0 var(--o)); } }
@@ -94,7 +94,7 @@ const cast = Object.entries(looks).filter(([key]) => !only || only.includes(key)
     .marks { display: flex; }
     @media (prefers-reduced-motion: no-preference) {
       @supports (animation-timeline: view()) {
-        .cut :global(.figure) { animation: glide linear both; animation-timeline: --slide; }
+        .cut :global(.figure) { animation-name: glide; animation-timeline: --slide; }
       }
     }
   }
