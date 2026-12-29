@@ -2,7 +2,7 @@
 // The film itself: a button that appears at the release, and a full-screen player that ends on an invitation to support the project.
 import { getImage } from 'astro:assets';
 import { url } from '../lib/url';
-import Cross from './Cross.astro';
+import Icon from './Icon.astro';
 import beam from '../assets/stills/beam.webp';
 interface Props { out?: boolean }
 const { out = false } = Astro.props;
@@ -20,7 +20,7 @@ const poster = await getImage({ src: beam, width: 1920, format: 'webp' });
     </div>
   </div>
   <p class="failed" role="alert" hidden>The film could not load. Check your connection, then close and try again.</p>
-  <button class="close" type="button" aria-label="Close"><Cross /></button>
+  <button class="round close" type="button" aria-label="Close"><Icon name="cross" /></button>
 </dialog>
 <script>
   const dialog = document.querySelector<HTMLDialogElement>('dialog.film')!;

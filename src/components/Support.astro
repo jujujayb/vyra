@@ -51,18 +51,18 @@ const gives = [
   /* The beam is 48.8% across its image: focus keeps it there at any crop, and the emblem is centred on it. */
   .light { position: absolute; z-index: -1; inset: 0; border-radius: inherit; overflow: clip; }
   .light :global(.still) { margin-left: 44%; width: 56%; filter: brightness(.6); mask: linear-gradient(90deg, transparent, #000 45%); }
-  .give :global(.emblem) { position: absolute; left: calc(44% + 56% * .488); top: 50%; translate: -50% -50%; width: 240px; height: auto; filter: drop-shadow(0 12px 40px var(--shade)); }
+  .give :global(.emblem) { position: absolute; left: calc(44% + 56% * .488); top: 50%; translate: -50% -50%; width: var(--emblem); height: auto; filter: drop-shadow(0 var(--frame) var(--space) var(--shade)); }
   .words { position: relative; max-width: 60%; } /* clear of the emblem */
   .address { --edge: var(--steel); display: flex; align-items: center; width: fit-content; max-width: 100%; margin-top: var(--space); padding-inline: var(--space) var(--frame); border-radius: var(--pill); }
   .address input { width: 43ch; height: var(--control); padding: 0; font: var(--text-s) ui-monospace, 'SF Mono', monospace; color: inherit; background: none; border: 0; outline: 0; text-overflow: ellipsis; }
-  .address:has(input:focus-visible) { outline: 2px solid var(--beam); outline-offset: 4px; }
-  .address button { flex: none; display: flex; align-items: center; gap: var(--tight); height: var(--control); padding-inline: var(--frame); color: var(--steel); transition: color var(--fast); }
+  .address:has(input:focus-visible) { outline: 2px solid var(--beam); outline-offset: var(--tight); }
+  .address button { flex: none; display: flex; align-items: center; gap: calc(2 * var(--tight)); height: var(--control); padding-inline: var(--frame); color: var(--steel); transition: color var(--fast); }
   .address button:hover { color: var(--white); }
-  .address svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-linecap: round; stroke-linejoin: round; }
+  .address svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 900px) {
     .give { --g1: 49%; --g2: 24%; padding-top: 0; }
     .light :global(.still) { margin-left: -.75%; width: 104%; max-width: none; height: 270px; mask: linear-gradient(#000 45%, transparent); }
-    .give :global(.emblem) { position: static; translate: none; justify-self: center; width: 150px; margin-block: var(--space); }
+    .give :global(.emblem) { position: static; translate: none; justify-self: center; margin-block: var(--space); }
     .words { max-width: none; }
     .address input { font-size: 16px; } /* or iPhones zoom in on the field */
   }

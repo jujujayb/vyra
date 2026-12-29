@@ -55,7 +55,7 @@ const cast = Object.entries(looks).filter(([key]) => !only || only.includes(key)
   .card { position: relative; aspect-ratio: 16 / 10; }
   .scene { --edge: var(--light); position: absolute; inset: 0; }
   .scene :global(.still) { filter: blur(6px) brightness(.2); scale: 1.1; transition: filter var(--slow); }
-  .scene::before { content: ''; position: absolute; z-index: 1; inset: 0; background: radial-gradient(45% 75% at var(--x) 50%, color-mix(in srgb, var(--light) 34%, transparent), transparent); opacity: .35; transition: opacity var(--slow); }
+  .scene::before { content: ''; position: absolute; z-index: 1; inset: 0; background: radial-gradient(45% 75% at var(--x) 50%, color-mix(in srgb, var(--light) 34%, transparent), transparent); opacity: var(--faint); transition: opacity var(--slow); }
   /* Open above, but the bottom follows the card's rounded corners. */
   .cut { --o: 100px; --r: var(--round-s); position: absolute; inset: calc(var(--o) * -1) calc(var(--o) * -1) 0; pointer-events: none;
     mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--r) + 2px),
@@ -64,7 +64,7 @@ const cast = Object.entries(looks).filter(([key]) => !only || only.includes(key)
       radial-gradient(circle at 0 0, #000 calc(var(--r) - .5px), transparent var(--r)) calc(100% - var(--o)) 100% / var(--r) var(--r);
     mask-repeat: no-repeat; }
   .cut > div { position: absolute; inset: var(--o) var(--o) 0; }
-  .cut :global(.figure) { position: absolute; top: var(--y); left: var(--x); width: var(--w); max-width: none; height: auto; translate: -50%; transform-origin: 100% 50%; filter: drop-shadow(0 14px 22px var(--shade)); transition: scale var(--slow) var(--ease); }
+  .cut :global(.figure) { position: absolute; top: var(--y); left: var(--x); width: var(--w); max-width: none; height: auto; translate: -50%; transform-origin: 100% 50%; filter: drop-shadow(0 var(--frame) var(--space) var(--shade)); transition: scale var(--slow) var(--ease); }
   .left :global(.figure) { transform-origin: 0 50%; }
   .who { position: absolute; z-index: 1; bottom: var(--pad); left: var(--pad); width: 38%; }
   .left .who { left: auto; right: var(--pad); }
@@ -73,7 +73,7 @@ const cast = Object.entries(looks).filter(([key]) => !only || only.includes(key)
   .role { margin-block: var(--tight) var(--frame); color: var(--light); }
   .who p:not(.role) { color: var(--steel); }
   .card:hover :global(.figure) { scale: 1.012; }
-  .card:hover .scene::before { opacity: .6; }
+  .card:hover .scene::before { opacity: var(--dim); }
   .card:hover :global(.still) { filter: blur(6px) brightness(.28); }
   .marks { display: none; }
   /* Not enough width for figure and text side by side: the figure fills the card, the text sits on it. */
@@ -81,7 +81,7 @@ const cast = Object.entries(looks).filter(([key]) => !only || only.includes(key)
     .card { aspect-ratio: 4 / 5; --x: var(--tx) !important; }
     .cut { clip-path: inset(0 var(--o)); }
     .cut > div::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, var(--shade) 52%, var(--black)); }
-    .cut :global(.figure) { top: max(var(--y), -6%, -38px); width: var(--tw); }
+    .cut :global(.figure) { top: max(var(--y), -6%, -36px); width: var(--tw); }
     .left .cut :global(.figure) { top: max(var(--ty), -36px); }
     .who, .left .who { inset: auto var(--pad) var(--pad); width: auto; }
   }

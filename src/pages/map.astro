@@ -1,0 +1,141 @@
+---
+// The map of the multiverse. Episodes lift its fog: each one lists the places it reveals, see content/episodes.
+import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+import valley from '../assets/stills/valley.webp';
+const episodes = (await getCollection('episodes')).sort((a, b) => Number(a.id) - Number(b.id));
+const places = await Promise.all(episodes.flatMap(({ id, data }) => data.places.map(async (p) => ({
+  ...p, land: data.title, href: url(`/episodes/${id}`), src: (await getImage({ src: p.image, width: 720 })).src,
+}))));
+// Lands no film has reached yet. Nothing about them is written here, so nothing can leak from the page.
+const dark = ([[-5.6, -3.4], [1.2, -4], [6.4, -3.4], [6.6, 2.4], [-6.8, 1.6]] as const).filter(([x, z]) => !places.some((p) => Math.hypot(p.at[0] - x, p.at[1] - z) < p.clear + 1));
+// One planet per world the films have reached, then those still in the dark. Two episodes in the same world share a planet.
+const worlds = await Promise.all([...new Map(episodes.map(({ data }) => [data.title, data.places.at(-1)?.image ?? data.image]))].map(async ([title, image]) => ({ title, src: (await getImage({ src: image, width: 160 })).src })));
+const unseen = 3;
+---
+<Base title="Map" description="Explore the worlds of VYRA. Every episode lifts the fog from new places." image={valley}>
+  <section class="map rim" aria-labelledby="map-title" data-map>
+    {places.map((p) => <button type="button" class="spot" data-x={p.at[0]} data-z={p.at[1]} data-clear={p.clear} data-land={p.land} data-text={p.text} data-src={p.src} data-href={p.href}><span>{p.title}</span></button>)}
+    {dark.map(([x, z]) => <button type="button" class="spot dark" data-x={x} data-z={z} data-clear="2.4" aria-label="Unknown land"><span>?</span></button>)}
+    <div class="intro">
+      <h1 id="map-title" aria-live="polite">{worlds[0].title}</h1>
+      <p class="lead">Every film lifts the fog from new places. The rest still waits in the dark.</p>
+      <div class="worlds" role="group" aria-label="Worlds">
+        {worlds.map((w, i) => <button type="button" class="round" data-world={w.title} aria-pressed={i ? 'false' : 'true'} aria-label={w.title}><img src={w.src} alt="" /></button>)}
+        {Array.from({ length: unseen }, () => <button type="button" class="round" data-world="" aria-pressed="false" aria-label="Unknown world">?</button>)}
+      </div>
+    </div>
+    <article class="card frame rim" aria-live="polite" hidden>
+      <img class="still" alt="" />
+      <div class="words"><p class="land"></p><h2></h2><p class="text"></p><a class="link">Enter the episode</a></div>
+      <button type="button" class="round close" aria-label="Close"><Icon name="cross" /></button>
+    </article>
+    <div class="tools">
+      <button type="button" class="round pane" data-zoom="0.7" aria-label="Zoom in"><Icon name="plus" /></button>
+      <button type="button" class="round pane" data-zoom="1.43" aria-label="Zoom out"><Icon name="minus" /></button>
+    </div>
+  </section>
+</Base>
+<script>
+  import type { MapScene, Spot } from '../lib/map-scene';
+  const map = document.querySelector<HTMLElement>('[data-map]')!;
+  const $ = <T extends HTMLElement>(s: string) => map.querySelector<T>(s)!;
+  const card = $('.card'), intro = $('.intro');
+  const spots: Spot[] = [...map.querySelectorAll<HTMLElement>('.spot')].map((button) => ({ button, x: Number(button.dataset.x), z: Number(button.dataset.z), clear: Number(button.dataset.clear), hidden: button.classList.contains('dark') }));
+  let scene: MapScene | undefined;
+
+  const show = (spot: Spot | null) => {
+    spots.forEach((s) => s.button.setAttribute('aria-pressed', String(s === spot)));
+    card.hidden = !spot; intro.hidden = !!spot;
+    scene?.focus(spot);
+    if (!spot) return;
+    const { land, text, src, href } = spot.button.dataset;
+    card.classList.toggle('unknown', spot.hidden);
+    $('.land').textContent = land ?? 'Unknown land';
+    $('.card h2').textContent = spot.hidden ? 'Still in the dark' : spot.button.textContent;
+    $('.text').textContent = text ?? 'No one has returned from here. A film to come will light the way.';
+    const picture = $<HTMLImageElement>('.card img'), link = $<HTMLAnchorElement>('.card .link');
+    picture.hidden = link.hidden = spot.hidden;
+    if (src) picture.src = src;
+    if (href) link.href = href;
+  };
+  spots.forEach((s) => s.button.addEventListener('click', () => show(s)));
+  $('.card .close').addEventListener('click', () => show(null));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) show(null); });
+  const worlds = [...map.querySelectorAll<HTMLElement>('[data-world]')], lead = $('.lead'), known = lead.textContent;
+  let leaving = 0;
+  worlds.forEach((world, i) => world.addEventListener('click', () => {
+    if (world.getAttribute('aria-pressed') === 'true') return;
+    worlds.forEach((w) => w.setAttribute('aria-pressed', String(w === world)));
+    map.classList.add('leaving');
+    clearTimeout(leaving);
+    leaving = setTimeout(() => { // the old world has gone black
+      const name = world.dataset.world;
+      $('h1').textContent = name || 'Unknown world';
+      lead.textContent = name ? known : 'No film has reached it yet. But something in there is already awake.';
+      scene?.travel(i, !name);
+      map.classList.remove('leaving');
+    }, parseFloat(getComputedStyle(map).getPropertyValue('--slow')) * 1000);
+  }));
+  map.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => scene?.zoom(Number(b.dataset.zoom))));
+
+  try {
+    const { mountMap } = await import('../lib/map-scene');
+    scene = mountMap(map, spots, show);
+    // The fog lifts place by place, in the order of the films.
+    spots.filter((s) => !s.hidden).forEach((s, i) => setTimeout(() => scene!.reveal(s), 500 + i * 550));
+    // On this computer only: /map?next shows what a new episode does to the fog.
+    if (import.meta.env.DEV && new URLSearchParams(location.search).has('next')) setTimeout(() => scene!.reveal(spots.find((s) => s.hidden)!), 6000);
+  } catch (error) {
+    console.warn('Map unavailable', error);
+    map.classList.add('plain'); // no WebGL: the places become a simple list
+  }
+</script>
+<style>
+  .map { --foot: transparent; height: calc(100svh - 2 * var(--space)); min-height: 560px; margin: var(--space) var(--side) 0; border-radius: var(--round); overflow: clip; isolation: isolate; }
+  .map :global(canvas) { position: absolute; inset: 0; border-radius: inherit; cursor: grab; touch-action: none; animation: arrive var(--slow) backwards; transition: opacity var(--slow); }
+  .leaving :global(canvas), .leaving .spot, .leaving :is(h1, .lead) { opacity: 0; }
+  .map :global(canvas:active) { cursor: grabbing; }
+  @keyframes arrive { from { opacity: 0; } }
+  /* The menu and the text stay readable over the snow. */
+  .map::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--shade), transparent 18%, transparent 62%, var(--shade)); }
+  .spot { position: absolute; z-index: 1; top: 0; left: 0; width: 0; height: 0; padding: 0; opacity: 0; visibility: hidden; transition: opacity var(--slow), visibility var(--slow); }
+  .spot:global(.on) { opacity: 1; visibility: visible; }
+  .spot::before { content: ''; position: absolute; left: calc(-1 * var(--tight)); top: calc(-1 * var(--tight)); width: calc(2 * var(--tight)); height: calc(2 * var(--tight)); border-radius: var(--pill); background: var(--white); box-shadow: 0 0 0 var(--tight) var(--glass), 0 0 var(--frame) var(--beam); transition: background var(--fast), scale var(--fast); }
+  .spot::after { content: ''; position: absolute; inset: calc(var(--control) / -2); } /* easier to hit */
+  .spot span { position: absolute; left: 0; bottom: var(--space); translate: -50%; font-weight: 500; white-space: nowrap; text-shadow: 0 0 var(--tight) var(--glass-dark); }
+  .spot:is(:hover, :focus-visible, [aria-pressed='true'])::before { background: var(--beam); scale: 1.4; }
+  .dark::before { display: none; }
+  .dark span { bottom: auto; translate: -50% -50%; font-size: var(--title); transition: scale var(--fast); }
+  .dark:is(:hover, :focus-visible, [aria-pressed='true']) span { scale: 1.4; }
+  .intro, .map .card { position: absolute; z-index: 2; left: var(--pad); bottom: var(--pad); }
+  .intro { pointer-events: none; }
+  .worlds { display: flex; gap: var(--frame); margin-top: var(--space); pointer-events: auto; }
+  .worlds button { position: relative; overflow: clip; color: var(--steel); background: radial-gradient(circle at 35% 30%, var(--glass), transparent 70%) var(--black); border: 1px solid var(--glass); transition: border-color var(--fast), color var(--fast); }
+  .worlds img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .worlds button::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 var(--frame) var(--black); } /* round like a planet */
+  .worlds button:is(:hover, :focus-visible, [aria-pressed='true']) { color: var(--white); border-color: var(--white); }
+  .intro :is(h1, .lead) { transition: opacity var(--slow); }
+  .intro .lead { max-width: 34ch; }
+  .map .card { width: min(360px, 100% - 2 * var(--pad)); background: var(--black); }
+  .card .still { height: auto; aspect-ratio: 16 / 9; mask: linear-gradient(#000 45%, transparent); }
+  .words { position: relative; margin-top: calc(-1 * var(--space)); padding: 0 var(--pad) var(--pad); }
+  .unknown .words { margin-top: 0; padding-top: var(--pad); }
+  .card .link { display: inline-block; margin-top: var(--frame); }
+  .card .close { position: absolute; z-index: 3; top: var(--frame); right: var(--frame); }
+  .tools { position: absolute; z-index: 2; right: var(--pad); bottom: var(--pad); display: grid; gap: var(--frame); }
+  @media (max-width: 700px) {
+    .map { height: calc(100svh - var(--gap) - var(--space)); } /* leaves an edge to scroll the page by */
+    .intro { max-width: calc(100% - 2 * var(--pad) - var(--control) - var(--frame)); }
+    .card:not([hidden]) + .tools { display: none; } /* the card takes their place */
+    .spot span { font-size: var(--text-s); }
+  }
+  .plain { height: auto; padding: calc(2 * var(--gap)) var(--pad) var(--pad); }
+  .plain .spot:not(.dark) { position: relative; display: block; width: auto; height: var(--control); opacity: 1; visibility: visible; }
+  .plain .spot::before, .plain .spot::after, .plain .tools, .plain .worlds { display: none; }
+  .plain .spot span { position: static; }
+  .plain :is(.intro, .card) { position: relative; left: 0; bottom: 0; margin-top: var(--space); }
+</style>

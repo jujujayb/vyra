@@ -11,7 +11,7 @@ const units = ['Days', 'Hours', 'Minutes', 'Seconds'];
 <div class="premiere" data-premiere={date}>
   {page && <p data-label hidden={out}>{text}</p>}
   <div class="units" hidden={out} role="timer" aria-label={text} aria-live="off">{units.map((u) => <span><b data-unit>00</b>{u}</span>)}</div>
-  {page ? <a class="btn play" href={page} data-watch hidden={!out}>Watch the film</a> : <Film out={out} />}
+  {page ? <a class="btn play" href={page} data-watch hidden={!out}>See the latest episode</a> : <Film out={out} />}
 </div>
 <script>
   const box = document.querySelector<HTMLElement>('[data-premiere]')!;

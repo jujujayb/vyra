@@ -1,4 +1,5 @@
 ---
+import Tabs from '../components/Tabs.astro';
 import '@fontsource/michroma/latin.css';
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
@@ -34,7 +35,7 @@ const here = Astro.url.pathname;
     <a class="skip" href="#main">Skip to content</a>
     <nav class="nav" aria-label="Main">
       <a class="home" href={url('/')} aria-label="VYRA home"><Wordmark /></a>
-      {menu && <a class="tab" href={url('/episodes')} aria-current={here.startsWith(url('/episodes')) ? 'page' : undefined}>Episodes</a>}
+      {menu && <Tabs />}
     </nav>
     <main id="main"><slot /></main>
     <footer class="foot">

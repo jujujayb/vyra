@@ -19,7 +19,7 @@ a { color: inherit; text-decoration: none; }
 ul { list-style: none; padding: 0; }
 img, video, svg { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--beam); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--beam); outline-offset: var(--tight); }
 [hidden] { display: none !important; }
 
 /* Layout */
@@ -57,9 +57,10 @@ li:nth-child(4n) > .rim { --g1: 88%; --g2: 37%; --g3: 47%; --g4: 86%; }
 /* Glass: controls only. Light catches the top and bottom and leaves the sides dark. */
 .pane, .btn, .close { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
   box-shadow: inset 0 1px 1px -.4px color-mix(in srgb, var(--edge) 85%, transparent), inset 0 -1px 1px -.4px color-mix(in srgb, var(--edge) 50%, transparent), inset 0 0 0 .5px var(--glass); }
-.close { display: grid; place-items: center; width: var(--control); height: var(--control); padding: 0; border-radius: var(--pill); background: var(--shade); }
-.close .cross { transition: rotate var(--slow) var(--ease); }
-.close:hover .cross { rotate: 90deg; }
+.round { display: grid; place-items: center; width: var(--control); height: var(--control); padding: 0; border-radius: var(--pill); }
+.round:is(.pane, .close) { background: var(--glass-dark); } /* they always sit on a picture */
+.close .sign { transition: rotate var(--slow) var(--ease); }
+.close:hover .sign { rotate: 90deg; }
 
 /* Buttons and links */
 .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: var(--frame); min-height: var(--control); padding-inline: var(--space); color: var(--white); font-weight: 500; border-radius: var(--pill); transition: color var(--slow) var(--ease); }
@@ -70,7 +71,7 @@ li:nth-child(4n) > .rim { --g1: 88%; --g2: 37%; --g3: 47%; --g4: 86%; }
 .btn.play { flex-direction: row-reverse; }
 .btn.play:is(:hover, :focus-visible) { color: var(--white); }
 .btn.play:is(:hover, :focus-visible)::before { scale: 0 1; transform-origin: right; }
-.btn.play::after { content: ''; width: 11px; height: 13px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.btn.play::after { content: ''; width: .65em; height: .75em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 /* A grey line, and a red one that comes in from the left and leaves by the right. */
 .link { position: relative; background: linear-gradient(var(--beam) 0 0) 100% 100% / 0 1px, linear-gradient(var(--steel) 0 0) 0 100% / 100% 1px; background-repeat: no-repeat; transition: background-size var(--slow) var(--ease); }
 .link::after { content: ''; position: absolute; inset: calc(-1 * var(--frame)) 0; } /* easier to hit */
@@ -79,24 +80,28 @@ li:nth-child(4n) > .rim { --g1: 88%; --g2: 37%; --g3: 47%; --g4: 86%; }
 /* Text in a card, or under a picture, is the smallest: the title leads. */
 :is(.card, .frame, .shot + h3 + p) { font-size: var(--text-s); }
 
+/* The words of a card: its title in the reading font, like the character names, between two lines in grey. */
+.card .words h2 { margin-block: var(--tight); font: 500 var(--title-s)/var(--lines-title) var(--sans); }
+.card .words p { color: var(--steel); }
+
 /* A short fact beside a line of text. */
-.tag { display: inline-block; margin-block: -4px; margin-left: var(--tight); padding: 2px var(--frame); font-size: var(--text-s); color: var(--white); background: var(--glass); border-radius: var(--pill); }
+.tag { display: inline-block; margin-block: calc(-1 * var(--tight)); margin-left: var(--tight); padding: var(--tight) var(--frame); font-size: var(--text-s); color: var(--white); background: var(--glass); border-radius: var(--pill); }
 
 /* Slider: one slide at a time, with its dots. See lib/slider.ts. On phones the middle slide is lit, its neighbours wait in the dark. */
 .slides { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .slides::-webkit-scrollbar { display: none; }
 .slides > li { flex: none; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 @media (prefers-reduced-motion: no-preference) { .slides { scroll-behavior: smooth; } }
-.marks { display: flex; justify-content: center; margin-bottom: calc((8px - var(--control)) / 2); } /* the space is counted from the dots, not from their touch area */
-.marks button { display: grid; place-items: center; min-width: 26px; height: var(--control); padding: 0 var(--tight); }
-.marks button::before { content: ''; width: 8px; height: 8px; border-radius: var(--pill); background: var(--steel); opacity: .4; transition: width var(--slow) var(--ease), background var(--slow), opacity var(--slow); }
-.marks button[aria-current='true']::before { width: 28px; background: var(--light, var(--beam)); opacity: 1; }
+.marks { display: flex; justify-content: center; margin-bottom: calc(var(--tight) - var(--control) / 2); } /* the space is counted from the dots, not from their touch area */
+.marks button { display: grid; place-items: center; height: var(--control); padding: 0 calc(2 * var(--tight)); }
+.marks button::before { content: ''; width: calc(2 * var(--tight)); height: calc(2 * var(--tight)); border-radius: var(--pill); background: var(--steel); opacity: var(--faint); transition: width var(--slow) var(--ease), background var(--slow), opacity var(--slow); }
+.marks button[aria-current='true']::before { width: var(--space); background: var(--light, var(--beam)); opacity: 1; }
 @media (max-width: 700px) {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) { .slides > li { view-timeline: --slide inline; animation-name: pass; animation-timeline: --slide; } }
   }
 }
-@keyframes pass { 0%, 100% { scale: .94; opacity: .35; } 50% { scale: 1; opacity: 1; } }
+@keyframes pass { 0%, 100% { scale: .94; opacity: var(--faint); } 50% { scale: 1; opacity: 1; } }
 
 /* Full-screen dialog */
 .screen { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; color: inherit; background: var(--black); }
@@ -104,16 +109,18 @@ li:nth-child(4n) > .rim { --g1: 88%; --g2: 37%; --g3: 47%; --g4: 86%; }
 .screen .close { position: absolute; }
 
 /* Navigation: plain white on the picture. The frame around it is already lit, so nothing inside it is, except the main button. */
-.nav { position: absolute; z-index: 10; top: calc(var(--space) + var(--pad) - var(--control) / 2 + 7px); inset-inline: calc(var(--side) + var(--pad)); display: flex; align-items: center; justify-content: space-between; }
+.nav { position: absolute; z-index: 10; top: calc(var(--space) + var(--pad) - var(--control) / 2 + 7px); /* 7px: half the logo, so it is as far from the top as from the side */
+  inset-inline: calc(var(--side) + var(--pad)); display: flex; align-items: center; justify-content: space-between; }
 .home, .tab { display: flex; align-items: center; min-height: var(--control); }
 .home svg { width: 100px; }
-.tab { position: relative; }
-.tab::after { content: ''; position: absolute; inset: auto 0 var(--frame); height: 1px; background: currentColor; scale: 0 1; transform-origin: 100% 50%; transition: scale var(--slow) var(--ease); }
-.tab:is(:hover, :focus-visible, [aria-current])::after { scale: 1; transform-origin: 0 50%; }
+.tabs { display: flex; gap: var(--space); }
+.tab { gap: calc(2 * var(--tight)); transition: opacity var(--slow) var(--ease); }
+.tab .sign { width: var(--text-s); height: var(--text-s); }
+.tabs:has([aria-current]) .tab:not([aria-current], :hover, :focus-visible) { opacity: var(--dim); } /* on the home page no tab is dimmed */
 
 .foot { padding-bottom: var(--space); font-size: var(--text-s); }
 .foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space); }
-.foot .wrap > a { flex: none; margin-left: -4px; } /* the image keeps a margin for its glow */
+.foot .wrap > a { flex: none; margin-left: calc(-1 * var(--tight)); } /* the image keeps a margin for its glow */
 .foot img { width: 56px; height: auto; }
 .foot .wrap > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--frame) var(--space); }
 .foot p { color: var(--steel); }

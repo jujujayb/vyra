@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Countdown from '../components/Countdown.astro';
@@ -9,11 +10,12 @@ import Support from '../components/Support.astro';
 import { url } from '../lib/url';
 import emblem from '../assets/brand/emblem.webp';
 import beam from '../assets/stills/beam.webp';
+const latest = Math.max(...(await getCollection('episodes')).map(({ id }) => Number(id)));
 ---
 <Base description="VYRA brings the worlds of different NFT communities together in one legend, film after film.">
   <Hero title="Every community has a world." lead="VYRA is an animated saga where characters from different NFT collections live in the same story." image={beam} loop="/media/loop-fall.mp4" focus="49% 50%">
     <Image class="emblem" src={emblem} alt="" width={480} loading="eager" />
-    <Countdown page={url('/episodes/1')} />
+    <Countdown page={url(`/episodes/${latest}`)} />
   </Hero>
   <Lore />
   <Story />
@@ -52,7 +54,7 @@ import beam from '../assets/stills/beam.webp';
 </script>
 <style is:global>
   .hero { transition: --edge var(--fast) linear; }
-  .hero .emblem { position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: clamp(150px, 26vh, 240px); height: auto; pointer-events: none; opacity: 0; }
+  .hero .emblem { position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: min(var(--emblem), 26vh); height: auto; pointer-events: none; opacity: 0; }
   @media (max-width: 900px) { .hero .emblem { top: 32%; } } /* clear of the text */
 
   /* The emblem holds in the dark frame, then gives way to the valley. Menu, text and countdown are there from the start. */

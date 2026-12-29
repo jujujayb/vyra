@@ -17,6 +17,8 @@ export const collections = {
         /** Cards to show, by their key in Cast.astro. */
         characters: z.array(z.string()),
         scenes: z.array(z.object({ title: z.string(), text: z.string(), image: image() })),
+        /** Places this episode reveals on the map. `at` is [east, south] from the centre, `clear` how far the fog lifts. */
+        places: z.array(z.object({ title: z.string(), text: z.string(), image: image(), at: z.tuple([z.number(), z.number()]), clear: z.number() })).default([]),
         wallpapers: z.array(z.object({ title: z.string(), image: image() })),
       }),
   }),

@@ -1,8 +1,8 @@
 ---
 // One full-screen viewer for every picture of the page that has data-full.
-import Cross from './Cross.astro';
+import Icon from './Icon.astro';
 ---
-<dialog class="lightbox screen" aria-label="Still from the film"><div class="view"><img alt="" /><button class="close" type="button" aria-label="Close"><Cross /></button></div></dialog>
+<dialog class="lightbox screen" aria-label="Still from the film"><div class="view"><img alt="" /><button class="round close" type="button" aria-label="Close"><Icon name="cross" /></button></div></dialog>
 <script>
   const dialog = document.querySelector<HTMLDialogElement>('.lightbox')!;
   const img = dialog.querySelector('img')!;

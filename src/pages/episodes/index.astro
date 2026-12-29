@@ -17,7 +17,7 @@ const episodes = (await getCollection('episodes')).sort((a, b) => Number(b.id) -
         <a class="card frame rim" href={url(`/episodes/${id}`)}>
           <div class="pic"><Still src={data.image} focus={data.focus} sizes="(max-width: 700px) 178vw, 930px" /></div>
           <div class="words">
-            <p>Episode {id} <span class="tag">{data.duration}</span></p>
+            <p>Episode {id}</p>
             <h2>{data.title}</h2>
             <p>{data.summary}</p>
           </div>
@@ -26,7 +26,7 @@ const episodes = (await getCollection('episodes')).sort((a, b) => Number(b.id) -
     ))}
     <li>
       <div class="card soon frame rim">
-        <Image class="emblem" src={emblem} alt="" widths={[260, 520]} sizes="170px" />
+        <Image class="emblem" src={emblem} alt="" widths={[260, 520]} sizes="150px" />
         <div class="words">
           <p>Episode {episodes.length + 1}</p>
           <h2>Where will the light fall next?</h2>
@@ -44,9 +44,8 @@ const episodes = (await getCollection('episodes')).sort((a, b) => Number(b.id) -
   .card { padding: var(--pad); }
   .pic { position: absolute; z-index: -1; inset: 0; }
   .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 30%, var(--shade) 78%, var(--black)); }
-  .words p { color: var(--steel); }
-  h2 { margin-block: var(--tight); font: 500 var(--title-s)/var(--lines-title) var(--sans); } /* a card title, like the character names */
   /* Nothing to see yet: only the emblem, on black. */
-  .soon :global(.emblem) { place-self: center; width: auto; height: 170px; }
-  @media (max-width: 700px) { ul { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 200px auto; } }
+  .soon :global(.emblem) { place-self: center; width: auto; height: 75%; }
+  @media (max-width: 700px) { ul { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 200px auto; }
+    :global(.hero) { --veil: 5%; } } /* bright snow behind the menu: the dark starts lower */
 </style>

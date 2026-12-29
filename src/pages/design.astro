@@ -3,25 +3,26 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Cast from '../components/Cast.astro';
-import Cross from '../components/Cross.astro';
+import Tabs from '../components/Tabs.astro';
+import Icon from '../components/Icon.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Still from '../components/Still.astro';
 import beam from '../assets/stills/beam.webp';
 import crater from '../assets/stills/crater.webp';
-const colours = [['black', 'Le fond de tout le site'], ['white', 'Titres et texte principal'], ['steel', 'Texte secondaire, soulignement des liens'], ['beam', "L'accent, avec parcimonie"], ['glass', 'Commandes, étiquettes, séparations'], ['shade', 'Ombre sur une image']];
+const colours = [['black', 'Le fond de tout le site'], ['white', 'Titres et texte principal'], ['steel', 'Texte secondaire, soulignement des liens'], ['beam', "L'accent, avec parcimonie"], ['shade', 'Ombre sur une image'], ['glass', 'Verre clair, sur du noir'], ['glass-dark', 'Verre sombre, sur une image']];
 const titles = [['title-l', 'Titre de bannière'], ['title', 'Titre de section']];
 const texts = [['title-s', 'Nom de personnage, titre de ligne'], ['text', 'Texte courant'], ['text-s', 'Texte des cartes, notes et légendes']];
-const spaces = [['tight', 'Entre un titre et son texte'], ['frame', 'Entre deux cadres'], ['space', 'Entre deux blocs, et dans un cadre'], ['gap', 'Entre deux sections'], ['control', 'Hauteur de tout ce qui se touche']];
+const spaces = [['tight', 'Entre un titre et son texte'], ['frame', 'Entre deux cadres'], ['space', 'Entre deux blocs, et dans un cadre'], ['control', 'Hauteur de tout ce qui se touche'], ['gap', 'Entre deux sections'], ['emblem', 'Emblème']];
 const rounds = [['round', 'Ouverture, bannière'], ['round-s', 'Cartes, images'], ['pill', 'Boutons']];
 const rules = [
-  ['Une variable, jamais une valeur', "Toute couleur, taille ou distance vient de tokens.css. Une nouvelle valeur doit se distinguer clairement de ses voisines."],
-  ['Une police pour les titres de section', "Michroma sert aux titres de bannière et de section, et aux chiffres du compte à rebours. Tout le reste, même une grande phrase dans la page, est en Hanken Grotesk."],
-  ['Les titres sont blancs', "Blanc uni, sans dégradé, de la bannière au nom d'un personnage. La phrase juste en dessous est en gris, pour laisser le titre passer devant."],
-  ['Une seule marge entre les sections', "Toujours --gap, posée une fois dans global.css. Une section n'ajoute jamais la sienne."],
-  ['Une seule lumière', "Un cadre s'éclaire par endroits, jamais tout autour. L'éclat le plus fort va là où se trouve le rayon."],
-  ['Le verre pour les commandes', "Seuls les boutons et les champs sont en verre. Jamais de verre dans du verre."],
-  ['Le bas se fond dans le noir', "Sous un texte posé sur une image, l'image s'éteint jusqu'au fond de la page."],
-  ['Le rouge est rare', "Il signale une action, un personnage ou le rayon. Le reste est noir, blanc et gris."],
+  ['Une variable, jamais une valeur', "Tout vient de tokens.css. Deux valeurs voisines n'en font qu'une."],
+  ['Michroma pour les titres', "Bannières, sections et compte à rebours. Tout le reste est en Hanken Grotesk."],
+  ['Les titres sont blancs', "La phrase juste en dessous est grise."],
+  ['Une seule marge entre les sections', "Toujours --gap, posée une fois dans global.css."],
+  ['Une seule lumière', "Un cadre s'éclaire par endroits, jamais tout autour."],
+  ['Le verre pour les commandes', "Clair sur du noir, sombre sur une image. Jamais l'un dans l'autre."],
+  ['Le bas se fond dans le noir', "Sous un texte, l'image s'éteint jusqu'au fond de la page."],
+  ['Le rouge est rare', "Une action, un personnage ou le rayon."],
 ];
 ---
 <Base title="Design system" description="VYRA design system" menu={false} noindex>
@@ -33,7 +34,7 @@ const rules = [
     </section>
     <section class="wrap">
       <h2>Couleurs</h2>
-      <ul class="grid">{colours.map(([t, d]) => <li><i class="swatch" style={`background:var(--${t})`}>{t === 'shade' && <Still src={beam} sizes="290px" />}</i><code>--{t}</code><p>{d}</p></li>)}</ul>
+      <ul class="grid">{colours.map(([t, d]) => <li><i class="swatch" style={t.startsWith('glass') ? '' : `background:var(--${t})`}>{(t === 'shade' || t.startsWith('glass')) && <Still src={beam} sizes="290px" />}{t.startsWith('glass') && <b class="pane" style={`background:var(--${t})`} />}</i><code>--{t}</code><p>{d}</p></li>)}</ul>
     </section>
     <section class="wrap">
       <h2>Textes</h2>
@@ -50,8 +51,8 @@ const rules = [
     </section>
     <section class="wrap">
       <h2>Commandes</h2>
-      <div class="row controls"><button class="btn play" type="button">Watch the film</button><button class="btn" type="button">Support the project</button><button class="link" type="button">Watch again</button><button class="close" type="button" aria-label="Close"><Cross /></button><div class="logo"><Wordmark /></div></div>
-      <p class="hint"><code>.btn.play</code> action principale, <code>.btn</code> action secondaire, <code>.link</code> lien, <code>.close</code> fermer. Passe la souris dessus pour voir les mouvements.</p>
+      <div class="row controls"><button class="btn play" type="button">Watch the film</button><button class="btn" type="button">Support the project</button><button class="link" type="button">Watch again</button><button class="round close" type="button" aria-label="Close"><Icon name="cross" /></button><button class="round pane" type="button" aria-label="Zoom in"><Icon name="plus" /></button><button class="round pane" type="button" aria-label="Zoom out"><Icon name="minus" /></button><Tabs /><div class="logo"><Wordmark /></div></div>
+      <p class="hint"><code>.btn.play</code> action principale, <code>.btn</code> action secondaire, <code>.link</code> lien, <code>.round</code> bouton rond.</p>
     </section>
   </div>
   <Cast />
@@ -77,8 +78,9 @@ const rules = [
   li p, .hint { color: var(--steel); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--space); }
   .swatch, .shape { display: block; height: 110px; margin-bottom: var(--frame); }
-  .swatch { overflow: hidden; border: 1px solid var(--glass); border-radius: var(--round-s); }
+  .swatch { position: relative; overflow: hidden; border: 1px solid var(--glass); border-radius: var(--round-s); }
   .swatch :global(.still) { mask: linear-gradient(90deg, #000 50%, #00000026 50%); } /* bare, then under the shade */
+  .swatch .pane { position: absolute; inset: var(--space); border-radius: var(--pill); }
   .shape { --edge: var(--beam); background: var(--glass); }
   .sample { line-height: var(--lines-title); }
   .display { font-family: var(--display); }

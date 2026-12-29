@@ -1,0 +1,7 @@
+---
+// The two tabs of the menu. The page you are on stays bright, the other one dims.
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+const tabs = [['/map', 'Map', 'place'], ['/episodes', 'Episodes', 'tiles']] as const;
+---
+<div class="tabs">{tabs.map(([to, name, icon]) => <a class="tab" href={url(to)} aria-current={Astro.url.pathname.startsWith(url(to)) ? 'page' : undefined}><Icon name={icon} />{name}</a>)}</div>
