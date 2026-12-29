@@ -165,9 +165,16 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
         c+=vec3(1.,.10,.08)*pulse*(.55*exp(-r*r*2.6)*(.35+col)+.55*exp(-r*r*26.)+.10*exp(-r*.9)*col)*(1.-cliff);
         // Drawn like a surveyor's map: contour lines and a faint grid
         float level=y*14., soft=smoothstep(.9,.3,fwidth(level)), line=soft*(1.-smoothstep(.0,1.3,abs(fract(level-.5)-.5)/fwidth(level))), major=soft*(1.-smoothstep(.0,1.6,abs(fract(level/5.-.5)-.5)/fwidth(level/5.)));
-        vec2 q=abs(fract(p/2.-.5)-.5)/fwidth(p/2.); float grid=1.-min(min(q.x,q.y),1.);
+        float halfway=smoothstep(.22,.08,fwidth(level))*(1.-smoothstep(.0,1.1,abs(fract(level)-.5)/fwidth(level))); // finer lines appear up close
+        // Every level is the edge of a sheet laid on the one below: lit towards the sun, casting a shadow away from it
+        float run=14.*max(slope,.03), up=fract(level), facing=dot(-s.gb/max(slope,.001),vec2(-.87,-.5)), firm=smoothstep(.10,.24,slope), ground=soft*(1.-burnt)*(1.-cliff); // flat snow keeps no edge
+        float shade=smoothstep(.13,0.,(1.-up)/run)*smoothstep(-.1,.8,-facing)*firm, shine=smoothstep(.05,0.,up/run)*smoothstep(0.,.9,facing)*firm;
+        c*=mix(1.,.90+.30*smoothstep(-.1,1.5,y),ground)*(1.-.62*shade*ground)*(1.+.55*shine*ground);
+        vec2 q=abs(fract(p/2.-.5)-.5)/fwidth(p/2.), sq=abs(fract(p*2.-.5)-.5)/fwidth(p*2.); float grid=1.-min(min(q.x,q.y),1.);
+        float small=(1.-min(min(sq.x,sq.y),1.))*smoothstep(.02,.008,fwidth(p.x)); // a finer grid up close
+        float cross=(1.-smoothstep(.6,1.6,min(q.x,q.y)))*(1.-smoothstep(6.,8.,max(q.x,q.y))); // a mark where the lines meet
         c=vec3(.055,.03,.036)*(1.-cliff)+c*mix(.46,.9,max(cliff,burnt));
-        c+=vec3(.72,.64,.65)*(line*.24+major*.42)*(1.-burnt)*(1.-cliff)+vec3(1.,.29,.28)*grid*.10*(1.-cliff);
+        c+=vec3(.72,.64,.65)*(line*(.17+.20*max(0.,facing))*firm+major*.42*firm+halfway*.07*firm)*(1.-burnt)*(1.-cliff)+vec3(1.)*(grid*.07+small*.025+cross*.45*(1.-burnt))*(1.-cliff);
         float k=known(p); c=mix(c*vec3(.10,.055,.065),c,k);
         gl_FragColor=vec4(pow(c,vec3(.92)),1.);
       }`,
