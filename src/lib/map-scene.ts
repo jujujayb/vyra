@@ -152,7 +152,7 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
         vec3 snow=mix(vec3(.60,.67,.80),vec3(.93,.94,.97),.5+g1), rock=vec3(.17,.155,.17)*(1.+1.3*g2+.5*g1);
         vec3 col=mix(snow,rock,bare); float r=distance(p,scar), pulse=1.+.12*sin(time*2.1);
         // The canyon: cliffs of blue ice, black water far below
-        float cliff=smoothstep(.02,-.07,y)*step(1.,r), depth=clamp(y/${WATER.toFixed(2)},0.,1.), water=smoothstep(${(WATER + 0.05).toFixed(2)},${(WATER + 0.02).toFixed(2)},y)*cliff;
+        float cliff=smoothstep(.02,-.07,y)*step(1.,r), depth=clamp(y/${WATER.toFixed(2)},0.,1.), water=smoothstep(${(WATER + 0.42).toFixed(2)},${(WATER - 0.06).toFixed(2)},y+.22*(texture2D(grain,p*.55).r-.5))*cliff; // the ice sinks slowly into the dark
         float ribs=texture2D(grain,vec2(p.y*1.5+p.x*.3,y*.10)).r-.5, fine=texture2D(grain,vec2(p.y*5.+p.x,y*.22)).r-.5; // streaks run from the rim down to the water
         vec3 ice=mix(vec3(.40,.84,.92),vec3(.01,.17,.27),smoothstep(0.,.95,depth))*(1.+2.1*ribs+1.5*fine);
         // The crater: burnt earth around a red heart
