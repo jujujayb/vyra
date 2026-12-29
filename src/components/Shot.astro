@@ -9,5 +9,5 @@ const full = await getImage({ src, width: 1920, format: 'webp' });
 ---
 <button type="button" class="frame rim shot" data-full={full.src} aria-label={`Enlarge: ${alt}`}><Still src={src} alt={alt} sizes={sizes} /></button>
 <style>
-  .shot { width: 100%; aspect-ratio: 16 / 9; padding: 0; }
+  .shot { width: 100%; aspect-ratio: 16 / 9; }
 </style>

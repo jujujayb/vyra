@@ -102,7 +102,7 @@ const unseen = 3;
   @keyframes arrive { from { opacity: 0; } }
   /* The menu and the text stay readable over the snow. */
   .map::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--shade), transparent 18%, transparent 62%, var(--shade)); }
-  .spot { position: absolute; z-index: 1; top: 0; left: 0; width: 0; height: 0; padding: 0; opacity: 0; visibility: hidden; transition: opacity var(--slow), visibility var(--slow); }
+  .spot { position: absolute; z-index: 1; top: 0; left: 0; width: 0; height: 0; opacity: 0; visibility: hidden; transition: opacity var(--slow), visibility var(--slow); }
   .spot:global(.on) { opacity: 1; visibility: visible; }
   .spot::before { content: ''; position: absolute; left: calc(-1 * var(--tight)); top: calc(-1 * var(--tight)); width: calc(2 * var(--tight)); height: calc(2 * var(--tight)); border-radius: var(--pill); background: var(--white); box-shadow: 0 0 0 var(--tight) var(--glass), 0 0 var(--frame) var(--beam); transition: background var(--fast), scale var(--fast); }
   .spot::after { content: ''; position: absolute; inset: calc(var(--control) / -2); } /* easier to hit */
