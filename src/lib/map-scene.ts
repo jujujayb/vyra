@@ -41,7 +41,7 @@ function height(x: number, z: number) {
   // A clearing burnt into the forest, with a rim of thrown earth
   const bowl = Math.hypot(x - SCAR[0], z - SCAR[1]) * (1 + (noise(x * 3, z * 3) - 0.5) * 0.25);
   h = mix(h, -0.06 + bowl * 0.1, step(0.85, 0.65, bowl)) + 0.07 * Math.exp(-(((bowl - 0.84) * 9) ** 2));
-  h = mix(h, WATER - 0.42 * step(0.8, 0, edge), step(1, 0.8, edge)); // the water darkens and deepens towards its middle
+  h = mix(h, WATER - 0.42 * step(0.36, 0, edge), step(1, 0.36, edge)); // tall walls down to a narrow water
   return h - step(9.5, 12, Math.hypot(x, z)) * 1.5;
 }
 
@@ -153,24 +153,21 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
         vec3 col=mix(snow,rock,bare); float r=distance(p,scar), pulse=1.+.12*sin(time*2.1);
         // The canyon: cliffs of blue ice, black water far below
         float cliff=smoothstep(.02,-.07,y)*step(1.,r), depth=clamp(y/${WATER.toFixed(2)},0.,1.), water=smoothstep(${(WATER + 0.05).toFixed(2)},${(WATER + 0.02).toFixed(2)},y)*cliff;
-        float ribs=texture2D(grain,vec2(p.y*1.1+p.x*.35,y*.07)).r-.5, fine=texture2D(grain,vec2(p.y*4.+p.x,y*.22)).r-.5;
-        vec3 ice=mix(vec3(.42,.80,.90),vec3(.015,.20,.31),smoothstep(0.,.85,depth))*(1.+1.5*ribs+.9*fine);
-        // The crater: burnt earth, split from its heart
-        float burnt=smoothstep(.92+.35*g1,.70,r); vec2 q0=p-scar; float a=atan(q0.y,q0.x)+(texture2D(grain,p*.5).r-.5)*.9;
-        float split=min(abs(fract(a*1.7507)-.5)/1.7507,abs(fract(a*2.7056+.3)-.5)/2.7056+smoothstep(.45,.2,r)*.2)*r;
-        float crack=(1.-smoothstep(.003,.017,split))*burnt*smoothstep(.78,.6,r);
+        float ribs=texture2D(grain,vec2(p.y*1.5+p.x*.3,y*.10)).r-.5, fine=texture2D(grain,vec2(p.y*5.+p.x,y*.22)).r-.5; // streaks run from the rim down to the water
+        vec3 ice=mix(vec3(.40,.84,.92),vec3(.01,.17,.27),smoothstep(0.,.95,depth))*(1.+2.1*ribs+1.5*fine);
+        // The crater: burnt earth around a red heart
+        float burnt=smoothstep(.92+.35*g1,.70,r);
         col=mix(col,vec3(.15,.125,.115)*(1.+1.2*g1+1.2*g2),burnt*.95);
         vec3 c=col*(sun*vec3(1.02,.90,.84)+sky*vec3(.17,.20,.29));
         c=mix(c,ice*(.55+.55*sun),cliff);
         float wave=texture2D(grain,p*vec2(1.3,2.6)+vec2(time*.006,time*.011)).r-.5, glint=texture2D(grain,p*vec2(3.1,6.)-vec2(time*.012,0.)).r-.5;
         c=mix(c,vec3(.012,.085,.13)*(1.+1.2*wave)+vec3(.05,.13,.17)*max(0.,wave*.8+glint*1.3)*1.6,water);
         c+=vec3(1.,.10,.08)*pulse*(.55*exp(-r*r*2.6)*(.35+col)+.55*exp(-r*r*26.)+.10*exp(-r*.9)*col)*(1.-cliff);
-        c=mix(c,vec3(1.,.13,.07)*pulse*1.25*smoothstep(.85,.05,r),crack);
         // Drawn like a surveyor's map: contour lines and a faint grid
         float level=y*14., soft=smoothstep(.9,.3,fwidth(level)), line=soft*(1.-smoothstep(.0,1.3,abs(fract(level-.5)-.5)/fwidth(level))), major=soft*(1.-smoothstep(.0,1.6,abs(fract(level/5.-.5)-.5)/fwidth(level/5.)));
         vec2 q=abs(fract(p/2.-.5)-.5)/fwidth(p/2.); float grid=1.-min(min(q.x,q.y),1.);
         c=vec3(.055,.03,.036)*(1.-cliff)+c*mix(.46,.9,max(cliff,burnt));
-        c+=mix(vec3(.72,.64,.65),vec3(.10,.42,.52),cliff)*(line*.24+major*.42)*(1.-burnt)+vec3(1.,.29,.28)*grid*.10*(1.-cliff);
+        c+=vec3(.72,.64,.65)*(line*.24+major*.42)*(1.-burnt)*(1.-cliff)+vec3(1.,.29,.28)*grid*.10*(1.-cliff);
         float k=known(p); c=mix(c*vec3(.10,.055,.065),c,k);
         gl_FragColor=vec4(pow(c,vec3(.92)),1.);
       }`,
