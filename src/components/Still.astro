@@ -5,4 +5,4 @@ interface Props { src: ImageMetadata; focus?: string; alt?: string; eager?: bool
 const { src, focus = '50% 50%', alt = '', eager = false, sizes = 'max(100vw, 178vh)' } = Astro.props;
 ---
 <Image src={src} alt={alt} class="still" style={`object-position:${focus}`} widths={[480, 960, 1440, 1920]} sizes={sizes}
-  loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} quality={78} />
+  loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} quality={88} />

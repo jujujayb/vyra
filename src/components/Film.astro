@@ -6,7 +6,7 @@ import Icon from './Icon.astro';
 import beam from '../assets/stills/beam.webp';
 interface Props { out?: boolean }
 const { out = false } = Astro.props;
-const poster = await getImage({ src: beam, width: 1920, format: 'webp' });
+const poster = await getImage({ src: beam, width: 1920, format: 'webp', quality: 90 });
 ---
 <button class="btn play" type="button" data-watch hidden={!out}>Watch the film</button>
 <dialog class="film screen" aria-label="The film">
