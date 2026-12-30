@@ -109,8 +109,7 @@ const unseen = 3;
   .spot span { position: absolute; left: 0; bottom: var(--space); translate: -50%; font-weight: 500; white-space: nowrap; text-shadow: 0 0 var(--tight) var(--glass-dark); }
   .spot:is(:hover, :focus-visible, [aria-pressed='true'])::before { background: var(--beam); scale: 1.4; }
   .dark::before { display: none; }
-  .dark span { bottom: auto; translate: -50% -50%; font-size: var(--title); transition: scale var(--fast); }
-  .dark:is(:hover, :focus-visible, [aria-pressed='true']) span { scale: 1.4; }
+  .dark span { bottom: auto; translate: -50% -50%; font-size: var(--title); text-shadow: none; }
   .intro, .map .card { position: absolute; z-index: 2; left: var(--pad); bottom: var(--pad); }
   .intro { pointer-events: none; }
   .worlds { display: flex; gap: var(--frame); margin-top: var(--space); pointer-events: auto; }
