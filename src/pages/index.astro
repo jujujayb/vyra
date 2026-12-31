@@ -54,8 +54,8 @@ const latest = Math.max(...(await getCollection('episodes')).map(({ id }) => Num
 </script>
 <style is:global>
   .hero { transition: --edge var(--fast) linear; }
-  .hero .emblem { position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: min(var(--emblem), 26vh); height: auto; pointer-events: none; opacity: 0; }
-  @media (max-width: 900px) { .hero .emblem { top: 32%; } } /* clear of the text */
+  .hero .emblem { position: absolute; z-index: -1; left: 50%; top: 40%; translate: -50% -50%; width: min(.72 * var(--emblem), 19vh); height: auto; pointer-events: none; opacity: 0; }
+  @media (max-width: 900px) { .hero .emblem { top: 28%; width: min(.8 * var(--emblem), 19vh); } } /* clear of the text */
 
   /* The emblem holds in the dark frame, then gives way to the valley. Menu, text and countdown are there from the start. */
   @media (prefers-reduced-motion: no-preference) {
