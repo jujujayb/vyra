@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export interface Spot { x: number; z: number; clear: number; button: HTMLElement }
 export interface MapScene { travel: (world: number) => void; focus: (spot: Spot | null) => void; zoom: (factor: number) => void; reveal: (spot: Spot) => void }
@@ -106,21 +107,61 @@ function firs() {
   return t;
 }
 
-/** The gate: a torii drawn leaning back, so it reads from above, with the shadow it casts. Sun from the north-west, like the firs. */
-function torii() {
+/** The gate: a torii with snow on its roof, leaning back so that it reads from above, and the shadow it casts. Feet at 0, one unit tall. */
+function torii(shared: Record<string, THREE.IUniform>) {
+  const group = new THREE.Group(), body = new THREE.Group(), fading: THREE.Material[] = [];
+  const paint = (color: string, roughness: number) => { const m = new THREE.MeshStandardMaterial({ color, roughness, transparent: true }); fading.push(m); return m; };
+  const wood = paint('#5a3536', 0.6), snow = paint('#c3cadb', 1), stone = paint('#6d6a76', 0.95);
+  const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); m.renderOrder = 1.5; body.add(m); return m; };
+  // A lintel: its ends rise and are cut on a slant. A snowy one has an uneven top and no hard edge.
+  const lintel = (reach: number, low: number, high: number, deep: number, rise: number, snowy = false) => {
+    const s = new THREE.Shape(), n = snowy ? 90 : 40, up = (k: number) => rise * Math.abs(k) ** 2.4;
+    for (let i = 0; i <= n; i++) { const k = (i / n) * 2 - 1; s[i ? 'lineTo' : 'moveTo'](k * reach, low + up(k)); }
+    for (let i = n; i >= 0; i--) { const k = (i / n) * 2 - 1; s.lineTo(k * (reach + 0.03), high + up(k) + (snowy ? 0.05 * (fbm(k * 7 + 30, 8, 3) - 0.5) : 0)); }
+    const g = new THREE.ExtrudeGeometry(s, { depth: deep, bevelEnabled: true, bevelSize: snowy ? 0.02 : 0.008, bevelThickness: snowy ? 0.03 : 0.008, bevelSegments: snowy ? 5 : 2, steps: snowy ? 10 : 1 }); g.translate(0, 0, -deep / 2);
+    if (!snowy) return g;
+    g.deleteAttribute('uv'); g.deleteAttribute('normal');
+    const soft = mergeVertices(g, 0.002), at = soft.attributes.position;
+    for (let i = 0; i < at.count; i++) { const x = at.getX(i), y = at.getY(i), z = at.getZ(i); at.setY(i, y + 0.03 * (fbm(x * 9 + 20, z * 9 + 20, 3) - 0.45)); at.setZ(i, z + 0.018 * (fbm(x * 7 + 60, y * 9 + 60, 3) - 0.45)); }
+    soft.computeVertexNormals();
+    return soft;
+  };
+  for (const side of [-1, 1]) {
+    add(new THREE.CylinderGeometry(0.05, 0.064, 1.02, 20), wood, side * 0.5, 0.51).rotation.z = side * 0.06;
+    add(new THREE.CylinderGeometry(0.085, 0.1, 0.09, 20), stone, side * 0.53, 0.045);
+  }
+  add(new THREE.BoxGeometry(1.36, 0.075, 0.07), wood, 0, 0.74);
+  add(new THREE.BoxGeometry(0.13, 0.2, 0.05), wood, 0, 0.88);
+  add(lintel(0.8, 0.98, 1.05, 0.12, 0.05), wood); add(lintel(0.92, 1.05, 1.13, 0.2, 0.08), wood); add(lintel(0.92, 1.15, 1.19, 0.2, 0.085, true), snow);
+  // The way through: fire that turns, and thins out into its own glow so that no edge shows
+  const door = new THREE.ShaderMaterial({
+    uniforms: { grain: shared.grain, time: shared.time, lit: { value: 0 } }, transparent: true, premultipliedAlpha: true, depthWrite: false,
+    vertexShader: 'varying vec2 u; void main(){ u=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec2 u; uniform sampler2D grain; uniform float time; uniform float lit;
+      void main(){
+        vec2 q=u*vec2(1.45,1.28); float r=length(q), a=atan(q.y,q.x)/6.28318+r*.42-time*.03;
+        float fire=textureLod(grain,vec2(a*2.,r*.34+time*.03),1.).r*.7+textureLod(grain,vec2(a*4.+r,r*.7+time*.05),1.).r*.4;
+        float edge=1.-smoothstep(.55,1.,max(abs(u.x),abs(u.y)));
+        float heat=exp(-r*r*2.2)*1.15+(fire-.55)*.9*exp(-r*r*.7);
+        float body=smoothstep(.02,.62,heat), glow=exp(-r*r*1.5);
+        vec3 c=mix(vec3(.62,.03,.03),vec3(1.,.17,.12),smoothstep(.1,.6,heat)); c=mix(c,vec3(1.,.60,.42),smoothstep(.6,1.,heat)); c=mix(c,vec3(1.,.94,.86),smoothstep(.95,1.35,heat));
+        gl_FragColor=vec4(c*body+vec3(.55,.05,.04)*glow*(1.-body),body*.92)*edge*lit;
+      }`,
+  });
+  add(new THREE.PlaneGeometry(1.56, 1), door, 0, 0.4, -0.05).renderOrder = 1.4;
+  body.rotation.x = -0.95; body.position.y = 0.05;
+  // Moonlight from the north-west, like the rest of the land, and the red of the door on the wood
+  const moon = new THREE.DirectionalLight('#dfe8ff', 2.6); moon.position.set(-3, 3.4, -0.9);
+  const glow = new THREE.PointLight('#ff3a30', 0.5, 0, 1.6); glow.position.set(0, 0.35, 0.3); body.add(glow);
+  group.add(body, moon, new THREE.HemisphereLight('#aab4d8', '#4a1a20', 1.1));
+
   const c = document.createElement('canvas'); c.width = c.height = 512;
-  const x = c.getContext('2d')!;
-  // Feet at y = 0, height upwards
-  const beam = (low: number, high: number, reach: number, lift: number) => { x.beginPath(); x.moveTo(-reach, -low - lift); x.quadraticCurveTo(0, -low + lift * 0.4, reach, -low - lift); x.lineTo(reach + 5, -high - lift); x.quadraticCurveTo(0, -high + lift * 0.4, -reach - 5, -high - lift); x.fill(); };
-  const shape = () => { for (const s of [-1, 1]) { x.beginPath(); x.moveTo(s * 78, 0); x.lineTo(s * 60, 0); x.lineTo(s * 55, -140); x.lineTo(s * 69, -140); x.fill(); } beam(98, 112, 92, 0); beam(136, 160, 116, 9); };
-  x.setTransform(1, 0, -0.7, -0.45, 256, 300); x.filter = 'blur(3px)'; x.fillStyle = '#0a0610b0'; shape();
-  x.filter = 'none'; x.setTransform(1, 0, 0, 0.8, 256, 300);
-  const door = x.createRadialGradient(0, -48, 4, 0, -48, 62); door.addColorStop(0, '#ffd9cf'); door.addColorStop(0.3, '#ff4a48'); door.addColorStop(1, '#ff4a4800');
-  x.fillStyle = door; x.fillRect(-60, -98, 120, 98);
-  x.fillStyle = '#1d1319'; shape();
-  x.fillStyle = '#eef1f7'; beam(154, 167, 118, 9); // snow on the lintel
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+  const x = c.getContext('2d')!; x.setTransform(150, 0, 105, 82, 200, 130); x.filter = 'blur(3px)'; x.fillStyle = '#06040c';
+  for (const s of [-1, 1]) x.fillRect(s * 0.5 - 0.055, 0, 0.11, 1);
+  x.fillRect(-0.68, 0.7, 1.36, 0.08); x.beginPath(); x.moveTo(-0.92, 1.12); x.quadraticCurveTo(0, 0.95, 0.92, 1.12); x.lineTo(0.95, 1.27); x.quadraticCurveTo(0, 1.1, -0.95, 1.27); x.fill();
+  const dark = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false });
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(512 / 150, 512 / 150).rotateX(-Math.PI / 2), dark); shadow.position.set(56 / 150, 0, 126 / 150); shadow.renderOrder = 1.2; group.add(shadow);
+  return { group, light: (k: number) => { group.visible = k > 0; fading.forEach((m) => { m.opacity = k; }); dark.opacity = 0.85 * k; door.uniforms.lit.value = k; } };
 }
 
 const COMMON = /* glsl */ `
@@ -254,11 +295,11 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
   seats.forEach(([x, z, s], i) => { place.position.set(x, 0.01, z); place.scale.setScalar(s); place.updateMatrix(); pines.setMatrixAt(i, place.matrix); });
   scene.add(pines);
 
-  const gate = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: torii(), transparent: true, opacity: 0, depthWrite: false }));
-  gate.position.set(GATE[0], 0.02, GATE[1] + 0.36); gate.renderOrder = 1; scene.add(gate);
+  const gate = torii(shared);
+  gate.group.scale.setScalar(0.56); gate.group.position.set(DOOR[0], 0.02, DOOR[1] + 0.2); scene.add(gate.group);
 
   // The lights seen from above: the one that opened the land, and the one behind the gate
-  const light = ([[SCAR, token('--beam'), 1.7, 0.75], [SCAR, token('--white'), 0.34, 1], [DOOR, token('--beam'), 1.1, 0.35]] as const).map(([at, color, size, power]) => { const s = sprite(color, size, 0); s.position.set(at[0], 0.1, at[1]); s.renderOrder = 3; scene.add(s); return { m: s.material as THREE.SpriteMaterial, power, at }; });
+  const light = ([[SCAR, token('--beam'), 1.7, 0.75], [SCAR, token('--white'), 0.34, 1], [DOOR, token('--beam'), 1.5, 0.22]] as const).map(([at, color, size, power]) => { const s = sprite(color, size, 0); s.position.set(at[0], 0.1, at[1]); s.renderOrder = 3; scene.add(s); return { m: s.material as THREE.SpriteMaterial, power, at }; });
 
   // Camera: `to` is where it is asked to go, `now` where it is
   camera.up.set(0, 0, -1); // straight above, north at the top
@@ -275,7 +316,7 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
     let slot = 0;
     for (const [spot, k] of shown) { const next = calm ? 1 : Math.min(1, k + dt / 2.6); shown.set(spot, next); if (slot < MAX) clear[slot++].set(spot.x, spot.z, spot.clear, 1 - (1 - next) ** 3); }
     const lit = (c: readonly number[]) => { for (const [s, k] of shown) if (from([...c], s.x, s.z) < 0.5) return k; return 0; }; // a light comes on with its place
-    gate.material.opacity = lit(GATE);
+    gate.light(lit(GATE));
     light.forEach(({ m, power, at }) => { m.opacity = lit(at) * power * (0.88 + 0.12 * Math.sin(t * 2.1)); });
     camera.position.set(now.x, now.far, now.z);
     camera.lookAt(now.x, 0, now.z);

@@ -59,7 +59,7 @@ const poster = await getImage({ src: beam, width: 1920, format: 'webp', quality:
   film.addEventListener('error', () => { film.hidden = true; failed.hidden = false; });
 </script>
 <style>
-  .start { --edge: var(--white); position: absolute; inset: 0; margin: auto; width: calc(1.5 * var(--gap)); height: calc(1.5 * var(--gap)); transition: scale var(--slow) var(--ease); }
+  .start { --edge: var(--white); position: absolute; inset: 0; margin: auto; width: max(var(--control), 1.125 * var(--gap)); aspect-ratio: 1; height: auto; transition: scale var(--slow) var(--ease); }
   .start[hidden] { display: none; }
   .start:is(:hover, :focus-visible) { scale: 1.08; }
   .start::after { content: ''; width: 26%; height: 30%; margin-left: 6%; background: var(--white); clip-path: polygon(0 0, 100% 50%, 0 100%); }
