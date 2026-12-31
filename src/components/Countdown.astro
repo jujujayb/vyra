@@ -1,9 +1,9 @@
 ---
 import { premiere as date } from '../lib/premiere';
 import Film from './Film.astro';
-// With `page`, the release shows a link to the film's page. Without it, this is that page: the film plays here.
-interface Props { page?: string }
-const { page } = Astro.props;
+// With `page`, the release shows a link to the film's page. With `youtube`, this is that page: the film plays here, or on YouTube.
+interface Props { page?: string; youtube?: string }
+const { page, youtube } = Astro.props;
 const text = 'Next film arrives in';
 const out = Date.parse(date) <= Date.now(); // built after the release: no countdown at all
 const units = ['Days', 'Hours', 'Minutes', 'Seconds'];
@@ -11,7 +11,7 @@ const units = ['Days', 'Hours', 'Minutes', 'Seconds'];
 <div class="premiere" data-premiere={date}>
   {page && <p data-label hidden={out}>{text}</p>}
   <div class="units" hidden={out} role="timer" aria-label={text} aria-live="off">{units.map((u) => <span><b data-unit>00</b>{u}</span>)}</div>
-  {page ? <a class="btn play" href={page} data-watch hidden={!out}>See the latest episode</a> : <Film out={out} />}
+  {page ? <a class="btn play" href={page} data-watch hidden={!out}>See the latest episode</a> : <><Film out={out} /><a class="btn play" href={`https://www.youtube.com/watch?v=${youtube}`} target="_blank" rel="noopener" data-watch hidden={!out}>Watch on YouTube</a></>}
 </div>
 <script>
   const box = document.querySelector<HTMLElement>('[data-premiere]')!;
@@ -26,7 +26,7 @@ const units = ['Days', 'Hours', 'Minutes', 'Seconds'];
     if (left) return void setTimeout(tick, 1000 - (Date.now() % 1000));
     box.querySelector<HTMLElement>('[data-label]')?.toggleAttribute('hidden', true);
     box.querySelector<HTMLElement>('.units')!.hidden = true;
-    box.querySelector<HTMLElement>('[data-watch]')!.hidden = false;
+    box.querySelectorAll<HTMLElement>('[data-watch]').forEach((b) => { b.hidden = false; });
   };
   tick();
 </script>

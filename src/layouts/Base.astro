@@ -14,6 +14,12 @@ const { title, description, image = defaultImage, menu = true, noindex = false }
 const full = title ? `${title} | VYRA` : 'VYRA, the official multiverse';
 const share = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const here = Astro.url.pathname;
+const socials = [
+  ['YouTube', 'https://www.youtube.com/@joinvyra'],
+  ['Instagram', 'https://www.instagram.com/welcome.to.vyra/'],
+  ['TikTok', 'https://www.tiktok.com/@join.vyra'],
+  ['X', 'https://x.com/jujujayb'],
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -42,7 +48,7 @@ const here = Astro.url.pathname;
       <div class="wrap">
         <a href={url('/')} aria-label="VYRA home"><Image src={emblem} alt="" width={56} densities={[1, 2, 3]} /></a>
         <div>
-          <a class="link" href="https://x.com/jujujayb" target="_blank" rel="noopener">Who Am I?</a>
+          {socials.map(([name, href]) => <a class="link" href={href} target="_blank" rel="noopener">{name}</a>)}
           <p>© {new Date().getFullYear()} VYRA. All rights reserved.</p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-export interface Spot { x: number; z: number; clear: number; button: HTMLElement; hidden: boolean }
-export interface MapScene { travel: (world: number, dark: boolean) => void; focus: (spot: Spot | null) => void; zoom: (factor: number) => void; reveal: (spot: Spot) => void }
+export interface Spot { x: number; z: number; clear: number; button: HTMLElement }
+export interface MapScene { travel: (world: number) => void; focus: (spot: Spot | null) => void; zoom: (factor: number) => void; reveal: (spot: Spot) => void }
 
 const SIZE = 24, HALF = SIZE / 2, MAX = 16;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -18,16 +18,19 @@ const noise = (x: number, y: number) => {
 const fbm = (x: number, y: number, n: number) => { let s = 0, a = 0.5; for (let i = 0; i < n; i++) { s += a * noise(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.2; a *= 0.5; } return s; };
 const ridge = (x: number, y: number, n: number) => { let s = 0, a = 0.55, w = 1; for (let i = 0; i < n; i++) { const r = (1 - Math.abs(noise(x, y) * 2 - 1)) ** 2; s += a * r * w; w = Math.min(1, r * 1.7); x = x * 2.07 + 5.3; y = y * 2.07 + 11.9; a *= 0.5; } return s; };
 
-const SCAR = [-1.6, 0.1], CANYON = [1.15, 0.5], PLAIN = [3.5, -0.8], WATER = -0.85;
+const SCAR = [-1.6, 0.1], CANYON = [1.15, 0.5], PLAIN = [3.5, -0.8], TUSK = [-3.7, -1.4], STONE = [-3.2, 1.8], GATE = [-1.4, -3.1], DOOR = [GATE[0], GATE[1] + 0.36], WATER = -0.85, FALLS = -1;
+const from = (c: number[], x: number, z: number) => Math.hypot(x - c[0], z - c[1]);
 /** Distance to the canyon of ice: 0 in its middle, 1 at the edge of its cliffs. */
 const canyon = (x: number, z: number) => {
   const bend = (noise(z * 0.55 + 40, 3) - noise(CANYON[1] * 0.55 + 40, 3)) * 1.5, side = x > CANYON[0] + bend ? 20 : 60;
   return Math.abs(x - CANYON[0] - bend) / ((0.36 + 0.42 * fbm(z * 1.3 + side, side, 4)) * step(5, 3.4, Math.abs(z - CANYON[1])) + 0.001);
 };
-/** How thick the forest grows: all around the crater, then thinly beyond the plain. */
+/** How thick the forest grows: around the crater, deepest in Tuskwood, thin beyond the plain. It opens around the stone and the gate. */
 const wood = (x: number, z: number) => {
   const d = Math.hypot(x - SCAR[0], z - SCAR[1]) * (0.8 + 0.45 * noise(x * 1.7, z * 1.7));
-  return Math.max(step(2.7, 1.7, d), step(1.5, 2.1, Math.hypot(x - PLAIN[0], z - PLAIN[1])) * step(0.45, 0.6, noise(x * 1.4 + 9, z * 1.4)) * (x > CANYON[0] ? 0.8 : 0)) * step(1.35, 2.1, canyon(x, z));
+  const rough = 0.8 + 0.45 * noise(x * 1.7 + 30, z * 1.7);
+  const woods = Math.max(step(2.6, 1.8, from(TUSK, x, z) * rough), step(2.1, 1.4, from(STONE, x, z) * rough) * 0.8, step(2, 1.3, from(GATE, x, z) * rough) * 0.7);
+  return Math.max(woods, step(2.7, 1.7, d), step(1.5, 2.1, Math.hypot(x - PLAIN[0], z - PLAIN[1])) * step(0.45, 0.6, noise(x * 1.4 + 9, z * 1.4)) * (x > CANYON[0] ? 0.8 : 0)) * step(0.72, 0.95, from(STONE, x, z) * rough) * step(0.7, 0.95, from(DOOR, x, z) * rough) * step(1.35, 2.1, canyon(x, z));
 };
 
 /** The shape of the land. */
@@ -37,11 +40,14 @@ function height(x: number, z: number) {
   const chains = step(2, 4.2, d) * (0.65 + 0.6 * step(1, -4, wz));
   let h = 0.12 * fbm(x * 0.9, z * 0.9, 4) + chains * 1.75 * ridge(wx * 0.52 + 2, wz * 0.52 + 7, 6) + 0.17 * ridge(wx * 1.1, wz * 1.1, 5);
   const edge = canyon(x, z);
-  h = mix(h, 0.1 + 0.05 * fbm(x * 2, z * 2, 3), Math.max(near(PLAIN, 2.1), near(SCAR, 2.9) * 0.85, step(4, 1.6, edge) * 0.95));
+  h = mix(h, 0.1 + 0.05 * fbm(x * 2, z * 2, 3), Math.max(near(PLAIN, 2.1), near(SCAR, 2.9) * 0.85, near(TUSK, 2.6) * 0.8, near(STONE, 2.3) * 0.9, near(GATE, 2.2) * 0.9, step(4, 1.6, edge) * 0.95));
   // A clearing burnt into the forest, with a rim of thrown earth
   const bowl = Math.hypot(x - SCAR[0], z - SCAR[1]) * (1 + (noise(x * 3, z * 3) - 0.5) * 0.25);
   h = mix(h, -0.06 + bowl * 0.1, step(0.85, 0.65, bowl)) + 0.07 * Math.exp(-(((bowl - 0.84) * 9) ** 2));
-  h = mix(h, WATER - 0.42 * step(0.36, 0, edge), step(1, 0.36, edge)); // tall walls down to a narrow water
+  h += 0.62 * Math.max(0, 1 - Math.hypot((x - STONE[0] + 0.06) / 0.5, (z - STONE[1] + 0.3) / 0.33) * (0.75 + 0.5 * noise(x * 6, z * 6))) ** 0.8; // the stone
+  // Tall walls down to a narrow water. North of the falls the river is frozen, and runs higher.
+  const deep = step(FALLS - 0.12, FALLS + 0.1, z);
+  h = mix(h, mix(-0.24, WATER - 0.42 * step(0.36, 0, edge), deep), step(1, mix(0.7, 0.36, deep), edge));
   return h - step(9.5, 12, Math.hypot(x, z)) * 1.5;
 }
 
@@ -100,11 +106,28 @@ function firs() {
   return t;
 }
 
+/** The gate: a torii drawn leaning back, so it reads from above, with the shadow it casts. Sun from the north-west, like the firs. */
+function torii() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d')!;
+  // Feet at y = 0, height upwards
+  const beam = (low: number, high: number, reach: number, lift: number) => { x.beginPath(); x.moveTo(-reach, -low - lift); x.quadraticCurveTo(0, -low + lift * 0.4, reach, -low - lift); x.lineTo(reach + 5, -high - lift); x.quadraticCurveTo(0, -high + lift * 0.4, -reach - 5, -high - lift); x.fill(); };
+  const shape = () => { for (const s of [-1, 1]) { x.beginPath(); x.moveTo(s * 78, 0); x.lineTo(s * 60, 0); x.lineTo(s * 55, -140); x.lineTo(s * 69, -140); x.fill(); } beam(98, 112, 92, 0); beam(136, 160, 116, 9); };
+  x.setTransform(1, 0, -0.7, -0.45, 256, 300); x.filter = 'blur(3px)'; x.fillStyle = '#0a0610b0'; shape();
+  x.filter = 'none'; x.setTransform(1, 0, 0, 0.8, 256, 300);
+  const door = x.createRadialGradient(0, -48, 4, 0, -48, 62); door.addColorStop(0, '#ffd9cf'); door.addColorStop(0.3, '#ff4a48'); door.addColorStop(1, '#ff4a4800');
+  x.fillStyle = door; x.fillRect(-60, -98, 120, 98);
+  x.fillStyle = '#1d1319'; shape();
+  x.fillStyle = '#eef1f7'; beam(154, 167, 118, 9); // snow on the lintel
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 const COMMON = /* glsl */ `
-uniform sampler2D grain; uniform vec4 clear[${MAX}]; uniform float time; uniform float dark;
+uniform sampler2D grain; uniform vec4 clear[${MAX}]; uniform float time;
 /** 1 where an episode has lifted the fog. */
 float known(vec2 p){ float k=0.; float e=texture2D(grain,p*.11).r-.5+.4*(texture2D(grain,p*.37).r-.5);
-  for(int i=0;i<${MAX};i++){ float r=clear[i].z*clear[i].w; if(r>0.) k+=pow(max(0.,1.-.5*pow(distance(p,clear[i].xy)/r,2.)),2.); } return smoothstep(.16,.42,k+e*.35)*(1.-dark); }
+  for(int i=0;i<${MAX};i++){ float r=clear[i].z*clear[i].w; if(r>0.) k+=pow(max(0.,1.-.5*pow(distance(p,clear[i].xy)/r,2.)),2.); } return smoothstep(.16,.42,k+e*.35); }
 `;
 
 function sprite(color: string, size: number, opacity: number) {
@@ -125,7 +148,7 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
   const land = survey(small ? 384 : 640);
   const clear = Array.from({ length: MAX }, () => new THREE.Vector4());
-  const shared = { grain: { value: grain() }, clear: { value: clear }, time: { value: 0 }, dark: { value: 0 }, slide: { value: 0 }, land: { value: land.map }, scar: { value: new THREE.Vector2(...SCAR) } };
+  const shared = { grain: { value: grain() }, clear: { value: clear }, time: { value: 0 }, slide: { value: 0 }, land: { value: land.map }, scar: { value: new THREE.Vector2(...SCAR) } };
 
   // Ground
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -162,6 +185,13 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
         c=mix(c,ice*(.55+.55*sun),cliff);
         float wave=texture2D(grain,p*vec2(1.3,2.6)+vec2(time*.006,time*.011)).r-.5, glint=texture2D(grain,p*vec2(3.1,6.)-vec2(time*.012,0.)).r-.5;
         c=mix(c,vec3(.012,.085,.13)*(1.+1.2*wave)+vec3(.05,.13,.17)*max(0.,wave*.8+glint*1.3)*1.6,water);
+        // The frozen river, then the falls: ice that breaks and drops into the dark
+        float lip=p.y+.35*(texture2D(grain,vec2(p.x*.9,.7)).r-.5), river=cliff*smoothstep(${(FALLS + 0.04).toFixed(2)},${(FALLS - 0.1).toFixed(2)},lip);
+        float crack=smoothstep(.035,.0,abs(texture2D(grain,p*vec2(.42,.34)).r-.5))+.6*smoothstep(.03,.0,abs(texture2D(grain,p*vec2(.9,1.1)+.4).r-.48));
+        c=mix(c,mix(vec3(.20,.40,.52),vec3(.62,.76,.84),smoothstep(.3,.7,texture2D(grain,p*.35+.2).r))*(.85+.5*g2)+vec3(.35,.38,.4)*crack,river*.85);
+        float thread=texture2D(grain,vec2(p.x*1.9,p.y*.18)).r-.5, drop=cliff*smoothstep(${(FALLS - 0.14).toFixed(2)},${(FALLS + 0.02).toFixed(2)},lip)*smoothstep(${(FALLS + 0.75).toFixed(2)},${(FALLS + 0.05).toFixed(2)},lip+1.1*thread);
+        c=mix(c,vec3(.66,.88,.95)*(.85+.9*thread),drop*.85);
+        float gate=distance(p,vec2(${DOOR})); c+=vec3(1.,.10,.08)*pulse*(.42*exp(-gate*gate*5.)*(.35+col)+.06*exp(-gate*1.4)*col)*(1.-cliff);
         c+=vec3(1.,.10,.08)*pulse*(.55*exp(-r*r*2.6)*(.35+col)+.55*exp(-r*r*26.)+.10*exp(-r*.9)*col)*(1.-cliff);
         // Drawn like a surveyor's map: contour lines and a faint grid
         float level=y*14., soft=smoothstep(.9,.3,fwidth(level)), line=soft*(1.-smoothstep(.0,1.3,abs(fract(level-.5)-.5)/fwidth(level))), major=soft*(1.-smoothstep(.0,1.6,abs(fract(level/5.-.5)-.5)/fwidth(level/5.)));
@@ -203,9 +233,9 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
   scene.add(shroud);
 
   // The forest, closing around the crater
-  const seats: number[][] = [], want = small ? 2600 : 4800;
-  for (let i = 0; i < want * 14 && seats.length < want; i++) {
-    const x = (table[i % 65536] - 0.5) * 11, z = (table[(i * 3 + 11) % 65536] - 0.5) * 9, y = land.at(x, z);
+  const seats: number[][] = [], want = small ? 4400 : 8000;
+  for (let i = 0; i < 65536 && seats.length < want; i++) {
+    const x = (table[i] - 0.5) * 14, z = (table[(i * 3 + 11) % 65536] - 0.5) * 11, y = land.at(x, z);
     if (table[(i * 7 + 5) % 65536] > wood(x, z) || Math.hypot(x - SCAR[0], z - SCAR[1]) < 0.92 || y < 0.02 || y > 0.75 || Math.abs(land.at(x + 0.06, z) - y) > 0.06) continue;
     seats.push([x, z, 0.75 + table[(i * 13) % 65536] * 0.75]);
   }
@@ -214,7 +244,8 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
     uniforms: { ...shared, firs: { value: firs() } }, transparent: true, premultipliedAlpha: true, depthWrite: false,
     vertexShader: 'attribute float kind; varying vec2 u; varying vec2 p; void main(){ u=(uv+vec2(mod(kind,4.),floor(kind/4.)))/4.; vec4 w=instanceMatrix*vec4(position,1.); p=w.xz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: `varying vec2 u; varying vec2 p; uniform sampler2D firs; uniform vec2 scar; ${COMMON}
-      void main(){ float k=known(p); if(k<.03) discard; vec4 c=texture2D(firs,u); float r=distance(p,scar);
+      void main(){ float k=known(p); if(k<.03) discard; vec4 c=texture2D(firs,u); float r=distance(p,scar), deep=smoothstep(2.6,1.,distance(p,vec2(${TUSK})));
+        c.rgb*=mix(vec3(1.),vec3(.62,.74,.66),deep); // Tuskwood is darker, and green
         c.rgb=c.rgb*mix(vec3(.86,.82,.88),vec3(1.05,.62,.62),exp(-r*r*.8))+vec3(.42,.03,.03)*exp(-r*1.3)*c.a; gl_FragColor=vec4(c.rgb*mix(.1,1.,k),c.a); }`,
   }), seats.length);
   pines.geometry.setAttribute('kind', new THREE.InstancedBufferAttribute(new Float32Array(seats.map((_, i) => Math.floor(table[(i * 5 + 3) % 65536] * 16))), 1));
@@ -223,18 +254,15 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
   seats.forEach(([x, z, s], i) => { place.position.set(x, 0.01, z); place.scale.setScalar(s); place.updateMatrix(); pines.setMatrixAt(i, place.matrix); });
   scene.add(pines);
 
-  // The light that opened the first land, seen from above
-  const light = ([[token('--beam'), 1.7, 0.75], [token('--white'), 0.34, 1]] as const).map(([color, size, power]) => { const s = sprite(color, size, 0); s.position.set(SCAR[0], 0.1, SCAR[1]); s.renderOrder = 3; scene.add(s); return { m: s.material as THREE.SpriteMaterial, power }; });
+  const gate = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: torii(), transparent: true, opacity: 0, depthWrite: false }));
+  gate.position.set(GATE[0], 0.02, GATE[1] + 0.36); gate.renderOrder = 1; scene.add(gate);
 
-  // Something stirs under the fog
-  const embers = spots.filter((s) => s.hidden).map((s, i) => { const e = sprite(token('--beam'), 3.4, 0); e.position.set(s.x, 1.25, s.z); e.renderOrder = 3; e.userData = { spot: s, phase: i * 1.9 }; (e.material as THREE.SpriteMaterial).depthTest = false; scene.add(e); return e; });
-
-  // All that shows of a world no film has reached
-  const heart = sprite(token('--beam'), 9, 0); heart.position.set(0.1, 1.25, -0.3); heart.renderOrder = 3; heart.material.depthTest = false; scene.add(heart);
+  // The lights seen from above: the one that opened the land, and the one behind the gate
+  const light = ([[SCAR, token('--beam'), 1.7, 0.75], [SCAR, token('--white'), 0.34, 1], [DOOR, token('--beam'), 1.1, 0.35]] as const).map(([at, color, size, power]) => { const s = sprite(color, size, 0); s.position.set(at[0], 0.1, at[1]); s.renderOrder = 3; scene.add(s); return { m: s.material as THREE.SpriteMaterial, power, at }; });
 
   // Camera: `to` is where it is asked to go, `now` where it is
   camera.up.set(0, 0, -1); // straight above, north at the top
-  let w = 1, h = 1, wide = 17, chosen: Spot | null = null;
+  let w = 1, h = 1, wide = 17;
   const to = { x: 0.1, z: -0.3, far: 17 }, now = { ...to, far: 25 };
   const shown = new Map<Spot, number>(), clock = new THREE.Timer(), at = new THREE.Vector3();
   const lift = () => (h < 1 ? 0 : small || w < 700 ? 0.13 : 0.04); // room for the text below
@@ -244,20 +272,18 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
     const dt = Math.min(0.2, clock.getDelta()), ease = calm ? 1 : 1 - Math.exp(-dt * 3.4), t = calm ? 0 : clock.getElapsed();
     for (const key of ['x', 'z', 'far'] as const) now[key] += (to[key] - now[key]) * ease;
     shared.time.value = t;
-    const dark = shared.dark.value;
     let slot = 0;
     for (const [spot, k] of shown) { const next = calm ? 1 : Math.min(1, k + dt / 2.6); shown.set(spot, next); if (slot < MAX) clear[slot++].set(spot.x, spot.z, spot.clear, 1 - (1 - next) ** 3); }
-    const lit = clear[0].w; // the first place revealed is where the light fell
-    light.forEach(({ m, power }) => { m.opacity = lit * (1 - dark) * power * (0.88 + 0.12 * Math.sin(t * 2.1)); });
-    embers.forEach((e) => { const gone = shown.has(e.userData.spot); (e.material as THREE.SpriteMaterial).opacity = gone ? 0 : (0.34 + 0.16 * Math.sin(t * 0.8 + e.userData.phase)) * (e.userData.spot === chosen ? 2.2 : 1) * (1 - dark); });
-    heart.material.opacity = dark * (0.42 + 0.14 * Math.sin(t * 0.8));
+    const lit = (c: readonly number[]) => { for (const [s, k] of shown) if (from([...c], s.x, s.z) < 0.5) return k; return 0; }; // a light comes on with its place
+    gate.material.opacity = lit(GATE);
+    light.forEach(({ m, power, at }) => { m.opacity = lit(at) * power * (0.88 + 0.12 * Math.sin(t * 2.1)); });
     camera.position.set(now.x, now.far, now.z);
     camera.lookAt(now.x, 0, now.z);
     camera.setViewOffset(w, h, 0, h * lift(), w, h);
     renderer.render(scene, camera);
     for (const s of spots) {
-      at.set(s.x, s.hidden ? 1.25 : 0, s.z).project(camera);
-      const x = ((at.x + 1) / 2) * w, y = ((1 - at.y) / 2) * h, on = !dark && (s.hidden ? !shown.has(s) : (shown.get(s) ?? 0) > 0.45) && x > 16 && x < w - 16 && y > 96 && y < h - 16; // clear of the menu
+      at.set(s.x, 0, s.z).project(camera);
+      const x = ((at.x + 1) / 2) * w, y = ((1 - at.y) / 2) * h, on = (shown.get(s) ?? 0) > 0.45 && x > 16 && x < w - 16 && y > 96 && y < h - 16; // clear of the menu
       s.button.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       s.button.classList.toggle('on', on);
     }
@@ -289,8 +315,8 @@ export function mountMap(host: HTMLElement, spots: Spot[], pick: (spot: Spot | n
   canvas.addEventListener('wheel', (e) => { if (e.deltaY > 0 && to.far >= wide - 0.01) return; e.preventDefault(); to.far *= Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.004); bound(); }, { passive: false }); // fully zoomed out, the wheel scrolls the page again
 
   return {
-    focus(spot) { chosen = spot; if (spot) { to.x = spot.x; to.z = spot.z; to.far = spot.hidden ? wide * 0.72 : Math.min(wide, w < 700 ? 12 : 8.5); } else { to.x = 0.1; to.z = -0.3; to.far = wide; } bound(); },
-    travel(world, dark) { shared.slide.value = world * 9; shared.dark.value = dark ? 1 : 0; this.focus(null); Object.assign(now, to, { far: wide * 1.25 }); }, // called while the screen is black; the new world then comes closer
+    focus(spot) { if (spot) { to.x = spot.x; to.z = spot.z; to.far = Math.min(wide, w < 700 ? 12 : 8.5); } else { to.x = 0.1; to.z = -0.3; to.far = wide; } bound(); },
+    travel(world) { shared.slide.value = world * 9; this.focus(null); Object.assign(now, to, { far: wide * 1.25 }); }, // called while the screen is black; the new world then comes closer
     zoom(factor) { to.far *= factor; bound(); },
     reveal(spot) { if (!shown.has(spot)) shown.set(spot, calm ? 1 : 0); },
   };

@@ -12,8 +12,8 @@ import emblem from '../assets/brand/emblem.webp';
 import beam from '../assets/stills/beam.webp';
 const latest = Math.max(...(await getCollection('episodes')).map(({ id }) => Number(id)));
 ---
-<Base description="VYRA brings the worlds of different NFT communities together in one legend, film after film.">
-  <Hero title="Every community has a world." lead="VYRA is an animated saga where characters from different NFT collections live in the same story." image={beam} loop="/media/loop-fall.mp4" focus="49% 50%">
+<Base description="VYRA brings the worlds of different communities together in one legend, film after film.">
+  <Hero title="Every community has a world." lead="VYRA is an animated saga where characters from different universes live in the same story." image={beam} loop="/media/loop-fall.mp4" focus="49% 50%">
     <Image class="emblem" src={emblem} alt="" width={480} loading="eager" />
     <Countdown page={url(`/episodes/${latest}`)} />
   </Hero>

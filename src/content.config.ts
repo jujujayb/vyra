@@ -10,6 +10,8 @@ export const collections = {
       z.object({
         title: z.string(),
         duration: z.string(),
+        /** The film on YouTube: the end of its address, after `v=`. */
+        youtube: z.string(),
         summary: z.string(),
         image: image(),
         /** Focal point of the image, as CSS object-position. Keeps the subject in frame when cropped. */

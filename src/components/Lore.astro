@@ -1,13 +1,13 @@
 ---
 // The idea of the universe, for someone who has never heard of VYRA: a row of cards to slide through.
 import Still from './Still.astro';
-import collections from '../assets/stills/warband.webp';
+import heroes from '../assets/stills/warband.webp';
 import planets from '../assets/stills/valley.webp';
-import lore from '../assets/stills/rock.webp';
+import lore from '../assets/stills/gate.webp';
 const rules = [
-  [collections, 'Heroes of every collection', 'They come from all over the NFT world. Here they fight, fall and rise in the same legend.', '50% 20%'],
+  [heroes, 'Heroes of every universe', 'They come from worlds that were never meant to meet. Here they fight, fall and rise in the same legend.', '50% 20%'],
   [planets, 'Many worlds, one saga', 'The tale crosses from planet to planet. It begins on the Frozen Reach, a world of snow and ice.', '62% 50%', '45%'],
-  [lore, 'A legend written by many', 'Those who stand with VYRA help decide which planet comes next, and who enters the tale.', '50% 60%'],
+  [lore, 'A legend written by many', 'Those who stand with VYRA help decide which planet comes next, and who enters the tale.', '50% 50%'],
 ] as const;
 ---
 <section class="lore" aria-label="What is VYRA?">

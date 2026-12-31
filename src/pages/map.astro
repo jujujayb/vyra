@@ -10,23 +10,18 @@ const episodes = (await getCollection('episodes')).sort((a, b) => Number(a.id) -
 const places = await Promise.all(episodes.flatMap(({ id, data }) => data.places.map(async (p) => ({
   ...p, land: data.title, href: url(`/episodes/${id}`), src: (await getImage({ src: p.image, width: 720 })).src,
 }))));
-// Lands no film has reached yet. Nothing about them is written here, so nothing can leak from the page.
-const dark = ([[-5.6, -3.4], [1.2, -4], [6.4, -3.4], [6.6, 2.4], [-6.8, 1.6]] as const).filter(([x, z]) => !places.some((p) => Math.hypot(p.at[0] - x, p.at[1] - z) < p.clear + 1));
-// One planet per world the films have reached, then those still in the dark. Two episodes in the same world share a planet.
+// One planet per world the films have reached, shown from the second one on. Two episodes in the same world share a planet.
 const worlds = await Promise.all([...new Map(episodes.map(({ data }) => [data.title, data.places.at(-1)?.image ?? data.image]))].map(async ([title, image]) => ({ title, src: (await getImage({ src: image, width: 160 })).src })));
-const unseen = 3;
 ---
 <Base title="Map" description="Explore the worlds of VYRA. Every episode lifts the fog from new places." image={valley}>
   <section class="map rim" aria-labelledby="map-title" data-map>
     {places.map((p) => <button type="button" class="spot" data-x={p.at[0]} data-z={p.at[1]} data-clear={p.clear} data-land={p.land} data-text={p.text} data-src={p.src} data-href={p.href}><span>{p.title}</span></button>)}
-    {dark.map(([x, z]) => <button type="button" class="spot dark" data-x={x} data-z={z} data-clear="2.4" aria-label="Unknown land"><span>?</span></button>)}
     <div class="intro">
       <h1 id="map-title" aria-live="polite">{worlds[0].title}</h1>
       <p class="lead">Every film lifts the fog from new places. The rest still waits in the dark.</p>
-      <div class="worlds" role="group" aria-label="Worlds">
+      {worlds.length > 1 && <div class="worlds" role="group" aria-label="Worlds">
         {worlds.map((w, i) => <button type="button" class="round" data-world={w.title} aria-pressed={i ? 'false' : 'true'} aria-label={w.title}><img src={w.src} alt="" /></button>)}
-        {Array.from({ length: unseen }, () => <button type="button" class="round" data-world="" aria-pressed="false" aria-label="Unknown world">?</button>)}
-      </div>
+      </div>}
     </div>
     <article class="card frame rim" aria-live="polite" hidden>
       <img class="still" alt="" />
@@ -44,7 +39,7 @@ const unseen = 3;
   const map = document.querySelector<HTMLElement>('[data-map]')!;
   const $ = <T extends HTMLElement>(s: string) => map.querySelector<T>(s)!;
   const card = $('.card'), intro = $('.intro');
-  const spots: Spot[] = [...map.querySelectorAll<HTMLElement>('.spot')].map((button) => ({ button, x: Number(button.dataset.x), z: Number(button.dataset.z), clear: Number(button.dataset.clear), hidden: button.classList.contains('dark') }));
+  const spots: Spot[] = [...map.querySelectorAll<HTMLElement>('.spot')].map((button) => ({ button, x: Number(button.dataset.x), z: Number(button.dataset.z), clear: Number(button.dataset.clear) }));
   let scene: MapScene | undefined;
 
   const show = (spot: Spot | null) => {
@@ -53,19 +48,16 @@ const unseen = 3;
     scene?.focus(spot);
     if (!spot) return;
     const { land, text, src, href } = spot.button.dataset;
-    card.classList.toggle('unknown', spot.hidden);
-    $('.land').textContent = land ?? 'Unknown land';
-    $('.card h2').textContent = spot.hidden ? 'Still in the dark' : spot.button.textContent;
-    $('.text').textContent = text ?? 'No one has returned from here. A film to come will light the way.';
-    const picture = $<HTMLImageElement>('.card img'), link = $<HTMLAnchorElement>('.card .link');
-    picture.hidden = link.hidden = spot.hidden;
-    if (src) picture.src = src;
-    if (href) link.href = href;
+    $('.land').textContent = land!;
+    $('.card h2').textContent = spot.button.textContent;
+    $('.text').textContent = text!;
+    $<HTMLImageElement>('.card img').src = src!;
+    $<HTMLAnchorElement>('.card .link').href = href!;
   };
   spots.forEach((s) => s.button.addEventListener('click', () => show(s)));
   $('.card .close').addEventListener('click', () => show(null));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) show(null); });
-  const worlds = [...map.querySelectorAll<HTMLElement>('[data-world]')], lead = $('.lead'), known = lead.textContent;
+  const worlds = [...map.querySelectorAll<HTMLElement>('[data-world]')];
   let leaving = 0;
   worlds.forEach((world, i) => world.addEventListener('click', () => {
     if (world.getAttribute('aria-pressed') === 'true') return;
@@ -73,10 +65,8 @@ const unseen = 3;
     map.classList.add('leaving');
     clearTimeout(leaving);
     leaving = setTimeout(() => { // the old world has gone black
-      const name = world.dataset.world;
-      $('h1').textContent = name || 'Unknown world';
-      lead.textContent = name ? known : 'No film has reached it yet. But something in there is already awake.';
-      scene?.travel(i, !name);
+      $('h1').textContent = world.dataset.world!;
+      scene?.travel(i);
       map.classList.remove('leaving');
     }, parseFloat(getComputedStyle(map).getPropertyValue('--slow')) * 1000);
   }));
@@ -86,9 +76,7 @@ const unseen = 3;
     const { mountMap } = await import('../lib/map-scene');
     scene = mountMap(map, spots, show);
     // The fog lifts place by place, in the order of the films.
-    spots.filter((s) => !s.hidden).forEach((s, i) => setTimeout(() => scene!.reveal(s), 500 + i * 550));
-    // On this computer only: /map?next shows what a new episode does to the fog.
-    if (import.meta.env.DEV && new URLSearchParams(location.search).has('next')) setTimeout(() => scene!.reveal(spots.find((s) => s.hidden)!), 6000);
+    spots.forEach((s, i) => setTimeout(() => scene!.reveal(s), 500 + i * 550));
   } catch (error) {
     console.warn('Map unavailable', error);
     map.classList.add('plain'); // no WebGL: the places become a simple list
@@ -108,8 +96,6 @@ const unseen = 3;
   .spot::after { content: ''; position: absolute; inset: calc(var(--control) / -2); } /* easier to hit */
   .spot span { position: absolute; left: 0; bottom: var(--space); translate: -50%; font-weight: 500; white-space: nowrap; text-shadow: 0 0 var(--tight) var(--glass-dark); }
   .spot:is(:hover, :focus-visible, [aria-pressed='true'])::before { background: var(--beam); scale: 1.4; }
-  .dark::before { display: none; }
-  .dark span { bottom: auto; translate: -50% -50%; font-size: var(--title); text-shadow: none; }
   .intro, .map .card { position: absolute; z-index: 2; left: var(--pad); bottom: var(--pad); }
   .intro { pointer-events: none; }
   .worlds { display: flex; gap: var(--frame); margin-top: var(--space); pointer-events: auto; }
@@ -122,7 +108,6 @@ const unseen = 3;
   .map .card { width: min(360px, 100% - 2 * var(--pad)); background: var(--black); }
   .card .still { height: auto; aspect-ratio: 16 / 9; mask: linear-gradient(#000 45%, transparent); }
   .words { position: relative; margin-top: calc(-1 * var(--space)); padding: 0 var(--pad) var(--pad); }
-  .unknown .words { margin-top: 0; padding-top: var(--pad); }
   .card .link { display: inline-block; margin-top: var(--frame); }
   .card .close { position: absolute; z-index: 3; top: var(--frame); right: var(--frame); }
   .tools { position: absolute; z-index: 2; right: var(--pad); bottom: var(--pad); display: grid; gap: var(--frame); }
@@ -133,7 +118,7 @@ const unseen = 3;
     .spot span { font-size: var(--text-s); }
   }
   .plain { height: auto; padding: calc(2 * var(--gap)) var(--pad) var(--pad); }
-  .plain .spot:not(.dark) { position: relative; display: block; width: auto; height: var(--control); opacity: 1; visibility: visible; }
+  .plain .spot { position: relative; display: block; width: auto; height: var(--control); opacity: 1; visibility: visible; }
   .plain .spot::before, .plain .spot::after, .plain .tools, .plain .worlds { display: none; }
   .plain .spot span { position: static; }
   .plain :is(.intro, .card) { position: relative; left: 0; bottom: 0; margin-top: var(--space); }

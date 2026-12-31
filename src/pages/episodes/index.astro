@@ -5,12 +5,12 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Still from '../../components/Still.astro';
 import { url } from '../../lib/url';
-import watched from '../../assets/stills/watched.webp';
+import falls from '../../assets/stills/falls.webp';
 import emblem from '../../assets/brand/emblem.webp';
 const episodes = (await getCollection('episodes')).sort((a, b) => Number(b.id) - Number(a.id)); // latest first
 ---
 <Base title="Episodes" description="Follow the legend of VYRA, episode by episode." image={episodes[0].data.image}>
-  <Hero short title="One legend, episode by episode" image={watched} />
+  <Hero short title="One legend, episode by episode" image={falls} focus="50% 28%" />
   <ul>
     {episodes.map(({ id, data }) => (
       <li>

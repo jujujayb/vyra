@@ -13,14 +13,14 @@ export async function getStaticPaths() {
   return (await getCollection('episodes')).map((episode) => ({ params: { id: episode.id }, props: { episode } }));
 }
 const { episode } = Astro.props;
-const { title, duration, summary, image, focus, characters, scenes, wallpapers } = episode.data;
+const { title, duration, youtube, summary, image, focus, characters, scenes, wallpapers } = episode.data;
 // The summary is set large, with its last sentence in white.
 const [, start, end] = summary.match(/^(.*[.!?]) (.+)$/) ?? [, '', summary];
 ---
 <Base title={`Episode ${episode.id}: ${title}`} description={summary} image={image}>
   <Hero short {title} {image} {focus}>
     <p class="lead" slot="lead">Episode {episode.id} <span class="tag">{duration}</span></p>
-    <Countdown />
+    <Countdown youtube={youtube} />
   </Hero>
 
   <section class="wrap" aria-labelledby="story">
