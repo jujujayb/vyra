@@ -4,6 +4,6 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import crater from '../assets/stills/crater.webp';
 ---
-<Base title="Page not found" description="This page does not exist.">
+<Base title="Page not found" description="This page does not exist." noindex canonical={false}>
   <Hero title="Nothing landed here" lead="This page does not exist, or has not been revealed yet." image={crater}><a class="btn" href={url('/')}>Return home</a></Hero>
 </Base>

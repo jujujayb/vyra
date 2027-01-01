@@ -64,7 +64,7 @@ const worlds = await Promise.all([...new Map(episodes.map(({ data }) => [data.ti
     worlds.forEach((w) => w.setAttribute('aria-pressed', String(w === world)));
     map.classList.add('leaving');
     clearTimeout(leaving);
-    leaving = setTimeout(() => { // the old world has gone black
+    leaving = window.setTimeout(() => { // the old world has gone black
       $('h1').textContent = world.dataset.world!;
       scene?.travel(i);
       map.classList.remove('leaving');

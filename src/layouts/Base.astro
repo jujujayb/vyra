@@ -9,8 +9,8 @@ import { url } from '../lib/url';
 import Wordmark from '../components/Wordmark.astro';
 import emblem from '../assets/brand/emblem.webp';
 import defaultImage from '../assets/stills/beam.webp';
-interface Props { title?: string; description: string; image?: ImageMetadata; menu?: boolean; noindex?: boolean }
-const { title, description, image = defaultImage, menu = true, noindex = false } = Astro.props;
+interface Props { title?: string; description: string; image?: ImageMetadata; menu?: boolean; noindex?: boolean; canonical?: boolean }
+const { title, description, image = defaultImage, menu = true, noindex = false, canonical = true } = Astro.props;
 const full = title ? `${title} | VYRA` : 'VYRA, the official multiverse';
 const share = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const here = Astro.url.pathname;
@@ -31,7 +31,7 @@ const socials = [
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#070304" />
     <link rel="icon" href={url('/icon.png')} />
-    {Astro.site && <link rel="canonical" href={new URL(here, Astro.site)} />}
+    {Astro.site && canonical && <link rel="canonical" href={new URL(here, Astro.site)} />}
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={Astro.site ? new URL(share.src, Astro.site).href : share.src} />

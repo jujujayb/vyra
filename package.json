@@ -12,6 +12,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
     "@fontsource-variable/hanken-grotesk": "^6.0.0",
     "@fontsource/michroma": "^6.0.0",
     "astro": "^7.5.3",
